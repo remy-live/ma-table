@@ -367,6 +367,12 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
             <Text style={{ color: theme.muted, fontSize: 12 }}>Noms, couleurs, groupes, qui entend quoi… puis tout est envoyé à la table en arrivant (sauf les gains et le 48 V).</Text>
           </Pressable>
   );
+  const retourCard = (
+          <Pressable onPress={() => connect('demo', true, undefined, true)} style={[styles.card, { borderColor: theme.line2, backgroundColor: theme.panel }]}>
+            <Text style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>🎧 Essayer « Mon retour »</Text>
+            <Text style={{ color: theme.muted, fontSize: 12 }}>Comme un musicien sur scène : je ne règle que ce que j’entends.</Text>
+          </Pressable>
+  );
   const shareCard = (
           <Pressable onPress={() => setShare(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: theme.line2, borderRadius: 12, padding: 10 }}>
             <Text style={{ fontSize: 20 }}>🤝</Text>
@@ -411,16 +417,6 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
               </Pressable>
             ))}
           </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Pressable onPress={() => connect('demo', true, undefined, false, false, undefined, true)} style={[styles.card, { flex: 1, borderColor: theme.line2 }]}>
-              <Text style={{ color: theme.text, fontSize: 14, fontWeight: '800' }}>Démo vide</Text>
-              <Text style={{ color: theme.muted, fontSize: 11 }}>table neuve · tes sauvegardes ne bougent pas</Text>
-            </Pressable>
-            <Pressable onPress={() => connect('demo', true, undefined, true)} style={[styles.card, { flex: 1, borderColor: theme.line2 }]}>
-              <Text style={{ color: theme.text, fontSize: 14, fontWeight: '800' }}>Démo musicien</Text>
-              <Text style={{ color: theme.muted, fontSize: 11 }}>le mode « Mon retour »</Text>
-            </Pressable>
-          </View>
           <Pressable onPress={() => setDbgOpen(true)} style={[styles.small, { borderColor: theme.line2, alignSelf: 'flex-start' }]}><Text style={{ color: theme.muted, fontSize: 12, fontWeight: '700' }}>Débogage · {BUILD_VERSION === 'dev' ? 'version de développement' : `v${BUILD_VERSION}`}</Text></Pressable>
         </>
   );
@@ -429,6 +425,7 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
           {!wide && quick}
           {musicianCard}
           {prepCard}
+          {retourCard}
           {shareCard}
           <Pressable onPress={() => setAdv((v) => !v)} accessibilityState={{ expanded: adv }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 }}>
             <Text style={{ color: theme.muted, fontSize: 14, fontWeight: '800', flex: 1 }}>⚙ Avancé</Text>
@@ -475,7 +472,7 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
           {helpLine('⏺', 'Enregistrements', 'réécouter, mixer, faire une maquette. Pas besoin de la table. Pour enregistrer : un câble USB entre la table et la tablette.')}
           {helpLine('▶', 'Essayer', 'une table imaginaire pour découvrir, ou préparer une soirée chez soi.')}
           {helpLine('🎧', 'Mon retour', 'je joue et quelqu’un d’autre tient la table : je règle ce que j’entends, avec son code.')}
-          {helpLine('🤝', 'Réglages d’un ami', 'échanger scène, soirées et préréglages avec quelqu’un qui a l’appli.')}
+          {helpLine('🤝', 'Partager', 'envoyer mes soirées et préréglages à un ami, en recevoir, ou tout mettre à l’abri.')}
         </View>
       </View>
     </View>
@@ -485,7 +482,7 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
     ...(recAvailable() ? [['rec', 'rec', 'Enregistrements'] as ['rec', 'rec', string]] : []),
     ['essayer', 'play', 'Essayer'],
     ['musicien', 'casque', 'Mon retour'],
-    ['partager', 'partager', 'Réglages\nd’un ami'],
+    ['partager', 'partager', 'Partager'],
     ['avance', 'reglages', 'Avancé'],
   ];
   const pageTitle: Record<Page, [string, string]> = {
@@ -503,7 +500,7 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
         </View>
         <Pressable onPress={() => { setRecOpen(false); setPage('aide'); }} accessibilityRole="tab" accessibilityState={{ selected: page === 'aide' }} accessibilityLabel="Aide : par où commencer" style={{ width: 84, height: 64, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 10, backgroundColor: '#13261E', borderColor: page === 'aide' ? '#6EE7B7' : '#1F6F4A' }}>
           <Icon id="aide" color="#6EE7B7" size={26} />
-          <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '800' }}>Aide-moi</Text>
+          <Text style={{ color: '#A7F3D0', fontSize: 11, fontWeight: '800' }}>Démarrer</Text>
         </Pressable>
         {railItems.map(([id, icon, label]) => {
           const on = id === 'rec' ? recOpen : id === page && !recOpen;
@@ -529,18 +526,7 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
         {busy && <ActivityIndicator color={theme.accent} />}
         {!!error && <Text style={{ color: '#FCA5A5', fontWeight: '700' }}>{error}</Text>}
         {page === 'table' && <View style={{ flexDirection: 'row', gap: 18, alignItems: 'flex-start' }}>{colA}{colB}</View>}
-        {page === 'table' && lastRec && (
-          <Pressable onPress={() => setRecOpen(true)} accessibilityLabel="Ouvrir mes enregistrements" style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: theme.panel, borderColor: theme.line2 }]}>
-            <Icon id="rec" color={theme.muted} size={28} />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.kicker, { color: theme.muted }]}>DERNIER ENREGISTREMENT</Text>
-              <Text numberOfLines={1} style={{ color: theme.text, fontSize: 16, fontWeight: '800' }}>{lastRec.name}</Text>
-              <Text style={{ color: theme.muted, fontSize: 12 }}>{lastRec.n} enregistrement{lastRec.n > 1 ? 's' : ''} · écouter, mixer, faire une maquette</Text>
-            </View>
-            <Text style={{ color: theme.muted, fontSize: 20 }}>›</Text>
-          </Pressable>
-        )}
-        {page === 'essayer' && <View style={{ flexDirection: 'row', gap: 18, alignItems: 'stretch' }}><View style={{ flex: 1 }}>{tryCard}</View><View style={{ flex: 1 }}>{prepCard}</View></View>}
+        {page === 'essayer' && <View style={{ flexDirection: 'row', gap: 18, alignItems: 'stretch' }}><View style={{ flex: 1 }}>{tryCard}</View><View style={{ flex: 1 }}>{prepCard}</View><View style={{ flex: 1 }}>{retourCard}</View></View>}
         {page === 'aide' && helpBlock}
         {page === 'musicien' && <View style={{ maxWidth: 560 }}>{musicianCard}</View>}
         {page === 'avance' && <View style={{ maxWidth: 640, gap: 12 }}><LangPicker theme={theme} />{advBlock}{notices}</View>}
@@ -561,7 +547,7 @@ export function ConnectScreen({ theme, onConnected, invite }: { theme: Theme; on
         </View>
         <Pressable onPress={() => setPage(page === 'aide' ? 'table' : 'aide')} accessibilityState={{ expanded: page === 'aide' }} accessibilityLabel="Aide : par où commencer" style={{ height: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#13261E', borderColor: '#1F6F4A' }}>
           <Icon id="aide" color="#6EE7B7" size={20} />
-          <Text style={{ color: '#A7F3D0', fontSize: 13, fontWeight: '800' }}>Aide-moi</Text>
+          <Text style={{ color: '#A7F3D0', fontSize: 13, fontWeight: '800' }}>Démarrer</Text>
         </Pressable>
       </View>
       {page === 'aide' && helpBlock}

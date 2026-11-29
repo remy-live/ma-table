@@ -24,7 +24,7 @@ import { XAirClient } from '../xair/XAirClient';
 import { load, save } from '../store/persist';
 import {
   addCable, addConfig, CableType, CONFIGS, dropAndFit, DRUM_PIECES, EMPTY, End, endLabel, family, Family, fromChannels, gear, isTableEnd, Kind, kindLabel, kindShort, KINDS,
-  fitZone, membersOf, moveZone, newId, removeCable, removeObj, sameEnd, setCableType, Stage, stageText, StageObj, syncWithTable, touching, Zone, ZONE_COLORS,
+  fitZone, membersOf, moveZone, newId, removeCable, removeObj, sameEnd, setCableType, Stage, stageText, StageObj, syncWithTable, tidy, tidyZone, touching, Zone, ZONE_COLORS,
   groupsToStage, zonePlugs, plugOf, pruneZones, removeFromPlan, sourceName, stageToGroups, TableGroup, zoneAt, zoneFromRect, zonesOf, zoneTableCables,
 } from '../store/stage';
 import { MIX_COLORS } from './MixPicker';
@@ -75,7 +75,7 @@ export function KindIcon({ kind, x, y, c, s = 1 }: { kind: Kind; x: number; y: n
 
 type Sel = { obj: string } | { zone: string } | { end: End } | { gear: true } | null;
 type DragKind = 'obj' | 'zone' | 'resize' | 'wire' | 'marquee';
-type Drag = { kind: DragKind; from?: End; id?: string; x: number; y: number; x0: number; y0: number; moved: boolean; start?: { x: number; y: number; w?: number; h?: number } } | null;
+type Drag = { kind: DragKind; from?: End; id?: string; x: number; y: number; x0: number; y0: number; moved: boolean; edge?: 'r' | 'l' | 'b' | 't'; start?: { x: number; y: number; w?: number; h?: number } } | null;
 type PalTab = 'instr' | 'drums' | 'matos' | 'configs';
 const PAL_TABS: [PalTab, string][] = [['instr', 'Instrum.'], ['drums', 'Batterie'], ['matos', 'Matos'], ['configs', 'Configs']];
 const PALETTE: Record<Exclude<PalTab, 'configs'>, Kind[]> = {
@@ -173,18 +173,33 @@ const shortName = (n: string, max = 6) => {
   return t.slice(0, max - 1) + '.';
 };
 const zoneTitleW = (label: string) => 26 + label.length * 7.6;
-const ZoneG = React.memo(function ZoneG({ x1, y1, x2, y2, color, label, on, n, bundled }: { x1: number; y1: number; x2: number; y2: number; color: string; label: string; on: boolean; n: number; bundled: boolean }) {
+const ZoneG = React.memo(function ZoneG({ x1, y1, x2, y2, color, label, on, n, bundled, hl }: { x1: number; y1: number; x2: number; y2: number; color: string; label: string; on: boolean; n: number; bundled: boolean; hl?: 'in' | 'out' }) {
+  const tw = zoneTitleW(label);
+  const cx = (x1 + x2) / 2;
+  const wx = cx + tw / 2 + 17; // la baguette « ranger », à droite du titre
   return (
-    <G>
-      <Rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} rx={16} fill={color} fillOpacity={on ? 0.1 : 0.05} stroke={color} strokeWidth={on ? 3 : 2} strokeDasharray={on ? undefined : '8 6'} />
+    <G opacity={hl === 'out' ? 0.45 : 1}>
+      {/* un bloc arrive : le cadre se remplit ; il s'en va : le cadre s'efface */}
+      <Rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} rx={16} fill={color} fillOpacity={hl === 'in' ? 0.3 : hl === 'out' ? 0 : on ? 0.1 : 0.05} stroke={hl === 'in' ? '#FFFFFF' : color} strokeWidth={hl === 'in' ? 4 : on ? 3 : 2} strokeDasharray={on || hl === 'in' ? undefined : hl === 'out' ? '3 7' : '8 6'} />
       {/* titre centré en haut, à cheval sur la ligne du cadre */}
-      <Rect x={(x1 + x2) / 2 - zoneTitleW(label) / 2} y={y1 - 13} width={zoneTitleW(label)} height={26} rx={13} fill={color} stroke="#16191E" strokeWidth={3} />
-      <SvgText x={(x1 + x2) / 2} y={y1 + 5} textAnchor="middle" fontSize={13} fontWeight="900" fill="#0B0D10">{label}</SvgText>
-      <Path d={`M${x2 - 16} ${y2 - 4} L${x2 - 4} ${y2 - 4} L${x2 - 4} ${y2 - 16}`} stroke={color} strokeWidth={3} fill="none" strokeLinecap="round" />
+      <Rect x={cx - tw / 2} y={y1 - 13} width={tw} height={26} rx={13} fill={color} stroke="#16191E" strokeWidth={3} />
+      <SvgText x={cx} y={y1 + 5} textAnchor="middle" fontSize={13} fontWeight="900" fill="#0B0D10">{label}</SvgText>
+      <Circle cx={wx} cy={y1} r={13} fill="#0B0D10" stroke={color} strokeWidth={2} />
+      <SvgText x={wx} y={y1 + 5} textAnchor="middle" fontSize={13}>✨</SvgText>
+      {hl && <SvgText x={cx} y={y1 + 30} textAnchor="middle" fontSize={12} fontWeight="900" fill={hl === 'in' ? '#FFFFFF' : color}>{hl === 'in' ? '＋ entre dans le groupe' : 'sort du groupe'}</SvgText>}
+      {/* le cadre suit ses blocs tout seul ; choisi, quatre languettes discrètes permettent quand même de tirer un bord */}
+      {on && (
+        <G opacity={0.85}>
+          <Rect x={x2 - 3} y={(y1 + y2) / 2 - 15} width={6} height={30} rx={3} fill="#FFFFFF" />
+          <Rect x={x1 - 3} y={(y1 + y2) / 2 - 15} width={6} height={30} rx={3} fill="#FFFFFF" />
+          <Rect x={x1 + (x2 - x1) * 0.22 - 15} y={y2 - 3} width={30} height={6} rx={3} fill="#FFFFFF" />
+          <Rect x={x1 + (x2 - x1) * 0.22 - 15} y={y1 - 3} width={30} height={6} rx={3} fill="#FFFFFF" />
+        </G>
+      )}
       {n > 1 && (
         <G>
-          <Rect x={(x1 + x2) / 2 - 76} y={y2 + 4} width={152} height={24} rx={12} fill={bundled ? color : '#0B0D10'} stroke={color} strokeWidth={2} />
-          <SvgText x={(x1 + x2) / 2} y={y2 + 20} textAnchor="middle" fontSize={12} fontWeight="900" fill={bundled ? '#0B0D10' : color}>{bundled ? `⇊ Faisceau · ${n}` : `⇈ Regrouper ${n} câbles`}</SvgText>
+          <Rect x={cx - 76} y={y2 + 4} width={152} height={24} rx={12} fill={bundled ? color : '#0B0D10'} stroke={color} strokeWidth={2} />
+          <SvgText x={cx} y={y2 + 20} textAnchor="middle" fontSize={12} fontWeight="900" fill={bundled ? '#0B0D10' : color}>{bundled ? `⇊ Faisceau · ${n}` : `⇈ Regrouper ${n} câbles`}</SvgText>
         </G>
       )}
     </G>
@@ -217,7 +232,7 @@ const BackG = React.memo(function BackG({ H, STAGE_H, IN_Y, OUT_Y, usedKey, selK
         const op = anyRel && !on && !ring ? 0.35 : 1;
         return (
           <G key={n} opacity={op}>
-            <Rect x={plugX(n) - 23} y={IN_Y - 20} width={46} height={60} rx={8} fill={on ? '#22272D' : u ? '#181B20' : '#121417'} stroke={on ? '#FFFFFF' : ring ? c : u ? '#3A414B' : '#262B31'} strokeWidth={on || ring ? 2.5 : 1.2} strokeDasharray={u || n >= 17 ? undefined : '4 3'} />
+            <Rect x={plugX(n) - 23} y={IN_Y - 20} width={46} height={60} rx={8} fill={on ? '#22272D' : u ? '#181B20' : '#121417'} stroke={on ? '#FFFFFF' : ring ? c : u ? '#3A414B' : nm ? c : '#262B31'} strokeWidth={on || ring ? 2.5 : 1.2} strokeDasharray={u || n >= 17 ? undefined : '4 3'} />
             {u && <Rect x={plugX(n) - 13} y={IN_Y - 16} width={26} height={3} rx={1.5} fill={c} />}
             <Circle cx={plugX(n)} cy={IN_Y} r={8} fill="#0B0D10" stroke={u ? '#E8EAED' : '#3A414B'} strokeWidth={2} />
             <Circle cx={plugX(n)} cy={IN_Y} r={3} fill={u ? '#E8EAED' : '#2A3038'} />
@@ -347,7 +362,6 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
   const { width: winW, height: winH } = useWindowDimensions();
   // téléphone : la scène prend toute la largeur, les blocs sont dessinés plus gros
   const phone = Math.min(winW, winH) < 600;
-  const objK = phone ? (winW > winH ? 1.25 : 1.7) : 1;
   const [palOpen, setPalOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [mode, setMode] = useState<'move' | 'wire' | 'frame'>('move');
@@ -405,8 +419,11 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
   const [monoV, setMonoV] = useState(() => isMono(client));
   const [mixTick, setMixTick] = useState(0);
   // les câbles des retours et de la façade peuvent être cachés (le plan reste léger)
-  const [showOut, setShowOut] = useState(true);
-  useEffect(() => { load<boolean>('sceneShowOut', true).then((v) => setShowOut(v !== false)); }, []);
+  const [showOut, setShowOut] = useState(false);
+  useEffect(() => { load<boolean>('sceneShowOut', false).then((v) => setShowOut(v === true)); }, []);
+  // « Tous » les câbles, ou seulement celui de ce qu'on touche (scène chargée)
+  const [cabAll, setCabAll] = useState(true);
+  useEffect(() => { load<boolean>('sceneCabAll', true).then((v) => setCabAll(v !== false)); }, []);
   const toggleOut = () => setShowOut((v) => { save('sceneShowOut', !v); return !v; });
   useEffect(() => onMonoChange(setMonoV), []);
   const dirty = useRef(false);
@@ -479,10 +496,12 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
   // ---- géométrie : la scène prend toute la place disponible
   const H = size.w ? Math.max(520, Math.min(phone ? 1800 : 1000, Math.round((W * size.h) / size.w))) : 600;
   const sc = size.w && size.h ? Math.min(size.w / W, size.h / H) : 0;
-  const STAGE_H = H - 184;
+  const STAGE_H = H - 232; // un couloir pour les câbles entre la scène et les prises
   const IN_Y = H - 148;
   const OUT_Y = H - 62;
   const SY = STAGE_H - 64;
+  // scène basse (tablette en paysage) : les blocs rapetissent un peu plutôt que de se chevaucher
+  const objK = phone ? (winW > winH ? 1.25 : 1.7) : Math.max(0.76, Math.min(1, SY / 330));
   const px = (x: number) => 30 + x * 940;
   const py = (y: number) => 30 + y * SY;
   const fx = (X: number) => (X - 30) / 940;
@@ -534,20 +553,6 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
   const selIds = new Set(selCables.map((c) => c.id));
   const anySelNow = !!sel && !('gear' in (sel as object));
 
-  const cablePath = (c: { a: End; b: End }, k: number) => {
-    const a = posOf(c.a);
-    const b = posOf(c.b);
-    if (isTableEnd(c.a) !== isTableEnd(c.b)) {
-      const obj = isTableEnd(c.a) ? b : a;
-      const port = isTableEnd(c.a) ? a : b;
-      const x = obj.x + (k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 7 : 0);
-      const y0 = STAGE_H + 4;
-      return { d: `M${obj.x} ${obj.y} L${x} ${obj.y + R} L${x} ${y0} C ${x} ${y0 + 22}, ${port.x} ${port.y - 40}, ${port.x} ${port.y - 12}`, mid: { x, y: Math.min(STAGE_H - 14, obj.y + R + 30) } };
-    }
-    const my = (a.y + b.y) / 2;
-    const ox = k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 18 : 0;
-    return { d: `M${a.x} ${a.y} C ${a.x + ox} ${my}, ${b.x + ox} ${my}, ${b.x} ${b.y}`, mid: { x: (a.x + b.x) / 2 + ox * 0.75, y: my } };
-  };
   const cableIdx = useMemo(() => {
     const per = new Map<string, number>();
     const out: Record<string, number> = {};
@@ -559,22 +564,103 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
     }
     return out;
   }, [st.cables]);
+  // ---- le couloir des câbles : chacun sa voie horizontale, des angles droits, et il arrive droit sur sa prise
+  const LANE_TOP = STAGE_H + 12;
+  const LANE_BOT = IN_Y - 30;
+  const ortho = (pts: { x: number; y: number }[]) => {
+    let d = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p = pts[i], a = pts[i - 1], b = pts[i + 1];
+      const la = Math.hypot(p.x - a.x, p.y - a.y), lb = Math.hypot(b.x - p.x, b.y - p.y);
+      const r = Math.min(9, la / 2, lb / 2);
+      if (r < 1) { d += ` L${p.x} ${p.y}`; continue; }
+      d += ` L${p.x + ((a.x - p.x) / la) * r} ${p.y + ((a.y - p.y) / la) * r} Q${p.x} ${p.y} ${p.x + ((b.x - p.x) / lb) * r} ${p.y + ((b.y - p.y) / lb) * r}`;
+    }
+    const e = pts[pts.length - 1];
+    return d + ` L${e.x} ${e.y}`;
+  };
+  const kOff = (k: number) => (k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 7 : 0);
+  const route = (() => {
+    type It = { id: string; sx: number; px: number; side?: 'L' | 'R'; j?: number };
+    const items: It[] = [];
+    let nl = 0, nr = 0;
+    for (const c of st.cables) {
+      if (hiddenCable.has(c.id) || isTableEnd(c.a) === isTableEnd(c.b)) continue;
+      const te = isTableEnd(c.a) ? c.a : c.b;
+      const sx = posOf(isTableEnd(c.a) ? c.b : c.a).x + kOff(cableIdx[c.id] ?? 0);
+      if ('out' in te) {
+        if (!showOut && !selIds.has(c.id)) continue;
+        // une sortie est sous les entrées : le câble contourne par le bord le plus proche
+        const tx = posOf(te).x;
+        const side = sx + tx < W ? 'L' : 'R';
+        const j = side === 'L' ? nl++ : nr++;
+        items.push({ id: c.id, sx, px: side === 'L' ? 16 + j * 6 : W - 16 - j * 6, side, j });
+      } else items.push({ id: c.id, sx, px: posOf(te).x });
+    }
+    for (const b of bundles) {
+      const r = zoneRect(b.z);
+      const ports = b.cables.map((c) => posOf(isTableEnd(c.a) ? c.a : c.b).x);
+      items.push({ id: 'b' + b.z.id, sx: (r.x1 + r.x2) / 2, px: (Math.min(...ports) + Math.max(...ports)) / 2 });
+    }
+    // ordre des voies : on échange deux voisines tant que ça enlève un croisement
+    const cross = (u: It, l: It) => (Math.min(l.sx, l.px) < u.px && u.px < Math.max(l.sx, l.px) ? 1 : 0) + (Math.min(u.sx, u.px) < l.sx && l.sx < Math.max(u.sx, u.px) ? 1 : 0);
+    items.sort((p, q) => p.px - q.px || p.sx - q.sx);
+    for (let pass = 0; pass < items.length; pass++) {
+      let moved = false;
+      for (let i = 0; i + 1 < items.length; i++) if (cross(items[i], items[i + 1]) > cross(items[i + 1], items[i])) { [items[i], items[i + 1]] = [items[i + 1], items[i]]; moved = true; }
+      if (!moved) break;
+    }
+    const pitch = items.length > 1 ? Math.min(10, (LANE_BOT - LANE_TOP) / (items.length - 1)) : 0;
+    const y0 = (LANE_TOP + LANE_BOT) / 2 - (pitch * (items.length - 1)) / 2;
+    const m = new Map<string, { y: number; side?: 'L' | 'R'; j?: number; px: number }>();
+    items.forEach((it, i) => m.set(it.id, { y: y0 + i * pitch, side: it.side, j: it.j, px: it.px }));
+    return m;
+  })();
+  const cablePath = (c: { a: End; b: End; id?: string }, k: number) => {
+    const a = posOf(c.a);
+    const b = posOf(c.b);
+    if (isTableEnd(c.a) !== isTableEnd(c.b)) {
+      const obj = isTableEnd(c.a) ? b : a;
+      const port = isTableEnd(c.a) ? a : b;
+      const x = obj.x + kOff(k);
+      const rt = c.id ? route.get(c.id) : undefined;
+      const ly = rt?.y ?? (LANE_TOP + LANE_BOT) / 2;
+      const head = [{ x: obj.x, y: obj.y }, { x, y: obj.y + R }, { x, y: ly }];
+      const mid = { x, y: Math.min(STAGE_H - 14, obj.y + R + 30) };
+      if (rt?.side) {
+        const y2 = (IN_Y + OUT_Y) / 2 + 4 + ((rt.j ?? 0) % 3 - 1) * 5;
+        return { d: ortho([...head, { x: rt.px, y: ly }, { x: rt.px, y: y2 }, { x: port.x, y: y2 }, { x: port.x, y: port.y - 12 }]), mid };
+      }
+      return { d: ortho([...head, { x: port.x, y: ly }, { x: port.x, y: port.y - 12 }]), mid };
+    }
+    const my = (a.y + b.y) / 2;
+    const ox = k ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 18 : 0;
+    return { d: `M${a.x} ${a.y} C ${a.x + ox} ${my}, ${b.x + ox} ${my}, ${b.x} ${b.y}`, mid: { x: (a.x + b.x) / 2 + ox * 0.75, y: my } };
+  };
   // pastilles Jack / XLR des câbles de la sélection (on touche pour changer)
   const pills = st.cables.filter((c) => selIds.has(c.id) && !hiddenCable.has(c.id)).map((c) => ({ id: c.id, type: c.type, ...cablePath(c, cableIdx[c.id] ?? 0).mid }));
 
   // ---- qu'y a-t-il sous le doigt ?
-  type Hit = { t: 'obj'; id: string } | { t: 'zone'; id: string } | { t: 'resize'; id: string } | { t: 'bundle'; id: string } | { t: 'pill'; id: string } | { t: 'end'; e: End } | null;
+  type Hit = { t: 'obj'; id: string } | { t: 'zone'; id: string } | { t: 'resize'; id: string; edge: 'r' | 'l' | 'b' | 't' } | { t: 'bundle'; id: string } | { t: 'wand'; id: string } | { t: 'pill'; id: string } | { t: 'end'; e: End } | null;
   const hit = (x: number, y: number): Hit => {
     for (const p of pills) if (Math.abs(x - p.x) < 24 && Math.abs(y - p.y) < 14) return { t: 'pill', id: p.id };
+    // la baguette d'un cadre passe avant un bloc posé juste dessous
+    for (const z of zonesOf(st)) { const r = zoneRect(z); const tw = zoneTitleW(`${z.name}${z.drums ? ` · ${membersOf(st, z.id).length} él.` : ''}`); if (Math.abs(x - ((r.x1 + r.x2) / 2 + tw / 2 + 17)) < 16 && Math.abs(y - r.y1) < 16) return { t: 'wand', id: z.id }; }
     // un bloc se prend par son rond OU par son nom dessous (zone généreuse pour le doigt)
     for (let k = st.objs.length - 1; k >= 0; k--) { const o = st.objs[k]; const p = objPos(o); if (Math.abs(x - p.x) < (R + 14) * objK && y > p.y - (R + 12) * objK && y < p.y + (R + 28) * objK) return { t: 'obj', id: o.id }; }
     for (const z of zonesOf(st)) {
       const r = zoneRect(z);
-      if (Math.hypot(x - r.x2, y - r.y2) < 22) return { t: 'resize', id: z.id };
+      if (sel && 'zone' in sel && sel.zone === z.id) {
+        const my = (r.y1 + r.y2) / 2, qx = r.x1 + (r.x2 - r.x1) * 0.22;
+        if (Math.abs(y - my) < 26 && Math.abs(x - r.x2) < 16) return { t: 'resize', id: z.id, edge: 'r' };
+        if (Math.abs(y - my) < 26 && Math.abs(x - r.x1) < 16) return { t: 'resize', id: z.id, edge: 'l' };
+        if (Math.abs(x - qx) < 26 && Math.abs(y - r.y2) < 16) return { t: 'resize', id: z.id, edge: 'b' };
+        if (Math.abs(x - qx) < 26 && Math.abs(y - r.y1) < 16) return { t: 'resize', id: z.id, edge: 't' };
+      }
       const n = zoneTableCables(st, z.id).length;
       if (n > 1 && Math.abs(x - (r.x1 + r.x2) / 2) < 80 && Math.abs(y - (r.y2 + 16)) < 15) return { t: 'bundle', id: z.id };
       const tw = zoneTitleW(`${z.name}${z.drums ? ` · ${membersOf(st, z.id).length} él.` : ''}`);
-      if (Math.abs(x - (r.x1 + r.x2) / 2) < tw / 2 + 10 && Math.abs(y - r.y1) < 20) return { t: 'zone', id: z.id };
+      if (Math.abs(x - (r.x1 + r.x2) / 2) < tw / 2 + 4 && Math.abs(y - r.y1) < 20) return { t: 'zone', id: z.id };
     }
     if (Math.abs(y - IN_Y) < 24) for (let n = 1; n <= 18; n++) if (Math.abs(x - plugX(n)) < 23) return { t: 'end', e: { plug: n } };
     if (Math.abs(y - OUT_Y) < 26) {
@@ -600,6 +686,7 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
     pendingSt.current = f;
     if (!stFrame.current) stFrame.current = requestAnimationFrame(() => { stFrame.current = 0; const g = pendingSt.current; pendingSt.current = null; if (g) setSt(g); });
   };
+  const rowHRef = useRef(0.24);
   const putDrag = (d: Drag) => { dref.current = d; setDrag(d); };
   const pan = useRef(
     PanResponder.create({
@@ -615,9 +702,9 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
         const base = { x, y, x0: x, y0: y, moved: false };
         // un cadre ne se dessine QUE dans le mode « ▢ Cadre », et jamais en partant d'un bloc
         if (!h) { putDrag(L.mode === 'frame' ? { ...base, kind: 'marquee' } : null); return; }
-        if (h.t === 'pill' || h.t === 'bundle') { putDrag({ ...base, kind: 'obj', id: h.t + ':' + h.id }); return; }
+        if (h.t === 'pill' || h.t === 'bundle' || h.t === 'wand') { putDrag({ ...base, kind: 'obj', id: h.t + ':' + h.id }); return; }
         if (h.t === 'zone') { const z = zonesOf(L.st).find((q) => q.id === h.id)!; putDrag({ ...base, kind: 'zone', id: h.id, start: { x: z.x, y: z.y } }); return; }
-        if (h.t === 'resize') { const z = zonesOf(L.st).find((q) => q.id === h.id)!; putDrag({ ...base, kind: 'resize', id: h.id, start: { x: z.x, y: z.y, w: z.w, h: z.h } }); return; }
+        if (h.t === 'resize') { const z = zonesOf(L.st).find((q) => q.id === h.id)!; putDrag({ ...base, kind: 'resize', id: h.id, edge: h.edge, start: { x: z.x, y: z.y, w: z.w, h: z.h } }); return; }
         const end = endOfHit(h)!;
         if ('out' in end && end.out === 'mainLR' && L.mode !== 'wire') { putDrag(null); return; }
         if (L.mode === 'wire') { putDrag({ ...base, kind: 'wire', from: end }); return; }
@@ -637,7 +724,17 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
           const s0 = d.start;
           if (d.kind === 'obj') setStThrottled((cur) => ({ ...cur, objs: cur.objs.map((q) => (q.id === id ? { ...q, x: Math.max(0, Math.min(1, s0.x + dx)), y: Math.max(0, Math.min(1, s0.y + dy)) } : q)) }));
           if (d.kind === 'zone') setStThrottled((cur) => { const z = zonesOf(cur).find((q) => q.id === id)!; return moveZone(cur, id, s0.x + dx - z.x, s0.y + dy - z.y); });
-          if (d.kind === 'resize') setStThrottled((cur) => ({ ...cur, zones: zonesOf(cur).map((q) => (q.id === id ? { ...q, w: Math.max(0.08, Math.min(1 - q.x, (s0.w ?? 0.2) + dx)), h: Math.max(0.12, Math.min(1 - q.y, (s0.h ?? 0.3) + dy)) } : q)) }));
+          if (d.kind === 'resize') {
+            const e = d.edge ?? 'r';
+            const w0 = s0.w ?? 0.2, h0 = s0.h ?? 0.3;
+            setStThrottled((cur) => ({ ...cur, zones: zonesOf(cur).map((q) => {
+              if (q.id !== id) return q;
+              if (e === 'r') return { ...q, manual: true, w: Math.max(0.08, Math.min(1 - q.x, w0 + dx)) };
+              if (e === 'b') return { ...q, manual: true, h: Math.max(0.12, Math.min(1 - q.y, h0 + dy)) };
+              if (e === 'l') { const nx = Math.max(0, Math.min(s0.x + w0 - 0.08, s0.x + dx)); return { ...q, manual: true, x: nx, w: s0.x + w0 - nx }; }
+              const ny = Math.max(0, Math.min(s0.y + h0 - 0.12, s0.y + dy)); return { ...q, manual: true, y: ny, h: s0.y + h0 - ny };
+            }) }));
+          }
         }
         dref.current = { ...d, x: e.nativeEvent.locationX / s, y: e.nativeEvent.locationY / s, moved };
         // seuls le câble tiré et le cadre dessiné ont besoin de suivre le doigt à l'écran
@@ -654,7 +751,9 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
         const s = L.sc || 1;
         const h = L.hit(e.nativeEvent.locationX / s, e.nativeEvent.locationY / s);
         if (d.id?.startsWith('pill:')) { const id = d.id.slice(5); setSt((cur) => setCableType(cur, id, cur.cables.find((c) => c.id === id)?.type === 'xlr' ? 'jack' : 'xlr')); return; }
+        if (d.id?.startsWith('wand:')) { const id = d.id.slice(5); if (!d.moved) { setSt((cur) => tidyZone(cur, id, rowHRef.current)); setSel(null); } return; }
         if (d.id?.startsWith('bundle:')) { const id = d.id.slice(7); setSt((cur) => ({ ...cur, zones: zonesOf(cur).map((z) => (z.id === id ? { ...z, bundled: !z.bundled } : z)) })); return; }
+        if (!d.moved && d.kind === 'resize') return; // une languette touchée sans tirer : le cadre reste choisi
         if (!d.moved) {
           const next: Sel = d.kind === 'zone' || d.kind === 'resize' ? { zone: d.id! } : d.from && 'o' in d.from ? { obj: d.from.o } : d.from ? { end: d.from } : null;
           setSel((cur) => (JSON.stringify(cur) === JSON.stringify(next) ? null : next));
@@ -849,7 +948,10 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
     if (!ch.length) { Alert.alert('Aucune voie nommée', 'Nomme d’abord tes voies (Table › touche un nom), ou pose les blocs à la main.'); return; }
     Alert.alert('Refaire d’après la table ?', 'La scène est remplacée par une scène faite d’après tes voies et tes retours.', [{ text: 'Annuler', style: 'cancel' }, { text: 'Refaire', onPress: () => { setSt({ ...fromChannels(ch, tableBuses()), free: st.free, strong: st.strong }); setSel(null); } }]);
   };
+  const legend = () => Alert.alert('Comment lire la scène', 'Trait plein : le câble entre dans la table, à la couleur de sa voie.\nPointillés : il sort vers un retour ou la façade.\n✕ voie coupée · S solo · ⚡ 48 V.\nUn câble s’allume quand le son passe.\n\nTouche un instrument : tu vois sa prise et qui l’entend. Touche un retour : tu vois ce qu’on y entend.', [{ text: 'Compris' }]);
   const more = () => Alert.alert('Ma scène', '', [
+    { text: '↗ Exporter la scène', onPress: exportMenu },
+    { text: showOut ? 'Cacher les câbles des retours' : 'Montrer toujours les câbles des retours', onPress: toggleOut },
     { text: 'Refaire d’après la table', onPress: redo },
     { text: 'Tout effacer', style: 'destructive', onPress: () => Alert.alert('Effacer la scène ?', '', [{ text: 'Annuler', style: 'cancel' }, { text: 'Effacer', style: 'destructive', onPress: () => { setSt({ ...EMPTY, free: true }); setSel(null); } }]) },
     { text: 'Fermer', style: 'cancel' },
@@ -868,6 +970,7 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
     { text: 'Le plan et la table…', onPress: () => setLinkBox(true) },
     { text: `🎒 Matériel (${xlrN} XLR · ${jackN} jack)`, onPress: () => setSel({ gear: true }) },
     { text: showOut ? 'Cacher les câbles des retours' : 'Montrer les câbles des retours', onPress: toggleOut },
+    { text: '✨ Ranger la scène', onPress: () => tidyUp() },
     { text: '↗ Exporter', onPress: exportMenu },
     { text: 'Refaire d’après la table', onPress: redo },
     { text: 'Fermer', style: 'cancel' },
@@ -1006,7 +1109,7 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
   const heardIds = heard.ids;
   const heardObjs = heard.objs;
   // les câbles vivants (allumés par le son) et les marques d'état (coupée ✕, solo, 48 V ⚡)
-  const visibleCables = st.cables.filter((c) => !hiddenCable.has(c.id) && (showOut || selIds.has(c.id) || !('out' in c.a || 'out' in c.b)));
+  const visibleCables = st.cables.filter((c) => !hiddenCable.has(c.id) && (showOut || selIds.has(c.id) || !('out' in c.a || 'out' in c.b)) && (cabAll || selIds.has(c.id) || heardIds.has(c.id)));
   const liveItems: LiveItem[] = linkMode === 'free' ? [] : visibleCables.flatMap((c) => {
     const k = cableInfo(c);
     const d = cablePath(c, cableIdx[c.id] ?? 0).d;
@@ -1049,16 +1152,32 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
     return bars.length ? [{ id: o.id, ...objPos(o), bars }] : [];
   });
   const namesKey = [
-    ...Array.from({ length: 18 }, (_, k) => k + 1).filter((n) => perEnd.has('p' + n)).map((n) => `p${n}=${plugName(n) || (st.objs.find((o) => o.plug === n)?.name ?? '')}|${chanOfPlug(n) ? chColor(client, chanOfPlug(n)) : '#9AA3AD'}`),
+    ...Array.from({ length: 18 }, (_, k) => k + 1).filter((n) => perEnd.has('p' + n) || (linkMode !== 'free' && !!plugName(n))).map((n) => `p${n}=${plugName(n) || (st.objs.find((o) => o.plug === n)?.name ?? '')}|${chanOfPlug(n) ? chColor(client, chanOfPlug(n)) : '#9AA3AD'}`),
     ...(linkMode === 'free' ? [] : Array.from({ length: BUS_COUNT }, (_, k) => `aux${k + 1}=${busName(k + 1)}|`)),
     ...(linkMode === 'free' ? [] : [`mono=${monoV ? '1' : '0'}|`]),
   ].join('\n');
+  // voies nommées sur la table mais retirées du plan : on le dit, et on peut les remettre d'un geste
+  const absent = linkMode === 'free' ? [] : tableChans().filter((c) => c.name && !perEnd.has('p' + c.plug));
+  const rowH = Math.min(0.4, (86 * objK) / SY);
+  rowHRef.current = rowH;
+  const tidyUp = () => { setSt(tidy(st, rowH)); setSel(null); };
+  // les voies remises arrivent rangées, pas en tas
+  const bringBack = () => { const r = syncWithTable({ ...st, ignored: [] }, tableChans()); setSt(tidy(groupsToStage(r.st, tableGroups()), rowH)); setSel(null); };
+  // un bloc qu'on déplace : le cadre où il arrive se remplit, celui qu'il quitte s'efface
+  const dragOver = (() => {
+    if (!drag || drag.kind !== 'obj' || !drag.id || drag.id.includes(':')) return null;
+    const o = st.objs.find((q) => q.id === drag.id);
+    if (!o || family(o.kind) === 'monitor') return null;
+    return { from: o.zone, to: zoneAt(st, o.x, o.y)?.id };
+  })();
   const linked = new Set(selCables.flatMap((c) => [c.a, c.b]).filter((e) => 'o' in e).map((e) => (e as { o: string }).o));
 
   // ---- palette : grille sans défilement, la taille des cases s'adapte à la hauteur
   const narrowPal = winW < 700;
-  const cols = narrowPal ? 2 : 3;
-  const palW = narrowPal ? 112 : 168;
+  const cols = 2;
+  const palW = narrowPal ? 112 : 196;
+  // tiroir : fermé dès qu'il y a quelque chose sur la scène, pour lui laisser toute la largeur
+  const palShown = palOpen || st.objs.length === 0;
   const inner = palW - 14; // bordures + marges
   const cellW = Math.floor((inner - (cols - 1) * 4) / cols);
   const items = palTab === 'configs' ? CONFIGS.length : PALETTE[palTab].length;
@@ -1070,7 +1189,7 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
 
   return (
     <View ref={rootRef} style={{ flex: 1, flexDirection: 'row', gap: phone ? 0 : 8, paddingHorizontal: phone ? 2 : 8, paddingBottom: phone ? 2 : 8 }}>
-      {!phone && (
+      {!phone && palShown && (
       // palette
       <View style={[styles.palette, { width: palW, backgroundColor: theme.panel, borderColor: theme.line }]} onLayout={(e) => setPalH(e.nativeEvent.layout.height)}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
@@ -1089,7 +1208,7 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
           )) : PALETTE[palTab].map((k) => (
             <PalCell key={k} onTap={() => addObj(k)} onTip={() => showTip(`Glisse ${kindLabel(k).toLowerCase()} sur la scène, à sa place (dans un cadre, il y entre). Un simple appui le pose au milieu.`)} onStart={ghostStart({ kind: k })} onMove={ghostMove} onDrop={ghostDrop({ kind: k })} style={[styles.pal, { width: cellW, height: cellH, borderColor: theme.line2 }]}>
               {showIcon ? <Svg width={26} height={26} viewBox="0 0 30 30"><KindIcon kind={k} x={15} y={15} c={FAM[family(k)]} s={0.62} /></Svg> : null}
-              <Text numberOfLines={showIcon && cellH < 50 ? 1 : 2} style={[styles.palT, { color: theme.text, lineHeight: 11 }]}>{kindLabel(k).replace('Guitare ', 'Guit. ').replace('Contrebasse', 'Contreb.').replace('Violoncelle', 'Vlc.')}</Text>
+              <Text numberOfLines={showIcon && cellH < 50 ? 1 : 2} style={[styles.palT, { color: theme.text, lineHeight: 11 }]}>{narrowPal ? kindLabel(k).replace('Guitare ', 'Guit. ').replace('Contrebasse', 'Contreb.').replace('Violoncelle', 'Vlc.') : kindLabel(k)}</Text>
             </PalCell>
           ))}
         </View>
@@ -1132,21 +1251,29 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
         ) : (
         // barre d'outils, une ligne
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Segmented theme={theme} value={mode} onChange={setMode} options={[['move', '✋ Déplacer'], ['wire', '🔌 Câbler'], ['frame', '▢ Cadre']] as const} />
+          <Pressable onPress={() => setPalOpen((o) => !o)} accessibilityState={{ expanded: palShown }} style={[styles.tool, { borderColor: theme.accent, backgroundColor: palShown ? 'transparent' : theme.accent }]}>
+            <Text style={{ color: palShown ? theme.accent : theme.onAccent, fontWeight: '900', fontSize: 13 }}>{palShown ? '✕ Fermer' : '＋ Instrument'}</Text>
+          </Pressable>
+          <Segmented theme={theme} value={mode} onChange={setMode} options={[['move', '✋ Placer'], ['wire', '🔌 Câbler'], ['frame', '▢ Cadre']] as const} />
           {mode === 'wire' && <Segmented theme={theme} value={ctype} onChange={setCtype} options={[['auto', 'Auto'], ['jack', 'Jack'], ['xlr', 'XLR']] as const} />}
+          <Pressable onPress={tidyUp} onLongPress={() => showTip('Range la scène : les cadres et les instruments s’alignent de gauche à droite dans l’ordre des prises, sans se chevaucher. Les câbles ne changent pas.')} style={[styles.tool, { borderColor: theme.line2 }]}><Text style={{ color: theme.text, fontWeight: '900', fontSize: 12 }}>✨ Ranger</Text></Pressable>
+          <Text style={{ color: theme.muted, fontSize: 12, fontWeight: '800', marginLeft: 4 }}>Câbles</Text>
+          <Segmented theme={theme} value={cabAll ? 'all' : 'one'} onChange={(v) => { setCabAll(v === 'all'); save('sceneCabAll', v === 'all'); }} options={[['all', 'Tous'], ['one', 'Celui que je touche']] as const} />
           <Text style={{ flex: 1, color: mode === 'frame' ? '#60A5FA' : theme.muted, fontSize: 12, fontWeight: mode === 'frame' ? '800' : '400' }} numberOfLines={2}>
-            {mode === 'wire' ? 'Glisse d’un bloc à un autre, ou jusqu’à une prise.' : mode === 'frame' ? 'Glisse en diagonale sur la scène pour entourer des blocs.' : 'Glisse un instrument de la palette sur la scène · glisse un bloc pour le bouger · le titre d’un cadre le déplace.'}
+            {mode === 'wire' ? 'Glisse d’un bloc à un autre, ou jusqu’à une prise.' : mode === 'frame' ? 'Glisse en diagonale pour entourer des blocs.' : ''}
           </Text>
+          {absent.length > 0 && (
+            <Pressable onPress={bringBack} onLongPress={() => showTip('Ces voies ont un nom sur la table mais plus de bloc sur la scène. Touche pour les remettre, câblées à leur prise.')} style={[styles.tool, { borderColor: '#FCD34D', backgroundColor: '#2A1E0A' }]}>
+              <Text style={{ color: '#FCD34D', fontWeight: '900', fontSize: 12 }}>＋ {absent.length} voie{absent.length > 1 ? 's' : ''} de la table à remettre</Text>
+            </Pressable>
+          )}
           <Pressable onPress={() => setLinkBox(true)} style={[styles.tool, linkMode === 'free' ? { borderColor: theme.line2 } : linkMode === 'strong' ? { borderColor: '#F59E0B', backgroundColor: '#2A1E0A' } : { borderColor: '#34D399', backgroundColor: '#13261E' }]}>
             <Text style={{ color: linkMode === 'free' ? theme.text : linkMode === 'strong' ? '#FCD34D' : '#6EE7B7', fontWeight: '800', fontSize: 12 }}>{linkMode === 'free' ? '○ Libre' : linkMode === 'strong' ? '⇄ Lien fort' : '● Lié'}</Text>
           </Pressable>
-          <Pressable onPress={() => setSel(sel && 'gear' in sel ? null : { gear: true })} style={[styles.tool, { borderColor: theme.accent }]}>
+          <Pressable onPress={() => setSel(sel && 'gear' in sel ? null : { gear: true })} style={[styles.tool, { borderColor: theme.line2 }]}>
             <Text style={{ color: theme.text, fontWeight: '900', fontSize: 12 }}>🎒 {xlrN} XLR · {jackN} jack</Text>
           </Pressable>
-          <Pressable onPress={exportMenu} style={[styles.tool, { borderColor: theme.accent, backgroundColor: theme.accent }]}><Text style={{ color: theme.onAccent, fontWeight: '900', fontSize: 12 }}>↗ Exporter</Text></Pressable>
-          <Pressable onPress={toggleOut} onLongPress={() => showTip('Montre ou cache les câbles qui vont aux retours et à la façade. Cachés, ceux d’un retour réapparaissent quand tu le touches.')} accessibilityState={{ selected: showOut }} style={[styles.tool, showOut ? { borderColor: theme.line2 } : { borderColor: theme.accent, backgroundColor: 'rgba(245,158,11,0.12)' }]}>
-            <Text style={{ color: showOut ? theme.text : theme.accent, fontWeight: '800', fontSize: 12 }}>{showOut ? '◉ Câbles retours' : '○ Retours cachés'}</Text>
-          </Pressable>
+          <Pressable onPress={legend} accessibilityLabel="Comment lire la scène" style={[styles.tool, { borderColor: theme.line2, paddingHorizontal: 12 }]}><Text style={{ color: theme.text, fontWeight: '900', fontSize: 14 }}>?</Text></Pressable>
           <Pressable onPress={more} accessibilityLabel="Plus" style={[styles.tool, { borderColor: theme.line2, paddingHorizontal: 12 }]}><Text style={{ color: theme.text, fontWeight: '900', fontSize: 16 }}>⋯</Text></Pressable>
         </View>
         )}
@@ -1160,7 +1287,7 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
                 {/* cadres */}
                 {zonesOf(st).map((z) => {
                   const r = zoneRect(z);
-                  return <ZoneG key={z.id} x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} color={zoneColor(z)} label={`${z.name}${z.drums ? ` · ${membersOf(st, z.id).length} él.` : ''}`} on={selZone?.id === z.id || ghost?.zone === z.id} n={zoneTableCables(st, z.id).length} bundled={!!z.bundled} />;
+                  return <ZoneG key={z.id} x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} color={zoneColor(z)} label={`${z.name}${z.drums ? ` · ${membersOf(st, z.id).length} él.` : ''}`} on={selZone?.id === z.id || ghost?.zone === z.id} n={zoneTableCables(st, z.id).length} bundled={!!z.bundled} hl={ghost?.zone === z.id ? 'in' : dragOver && dragOver.to === z.id && dragOver.from !== z.id ? 'in' : dragOver && dragOver.from === z.id && dragOver.to !== z.id ? 'out' : undefined} />;
                 })}
                 {/* câbles */}
                 {visibleCables.map((c) => { const k = cableLook(c); return <CableG key={c.id} d={cablePath(c, cableIdx[c.id] ?? 0).d} type={c.type} dim={anySel && !selIds.has(c.id) && !heardIds.has(c.id)} color={k.color} out={k.out} />; })}
@@ -1171,14 +1298,6 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
                     <SvgText x={b.x} y={b.y + 4} textAnchor="middle" fontSize={11} fontWeight="900" fill={b.fg}>{b.t}</SvgText>
                   </G>
                 ))}
-                {/* légende, en haut à droite de la scène (trop petite sur téléphone : cachée) */}
-                {!phone && <G opacity={0.85}>
-                  <Line x1={W - 500} y1={20} x2={W - 474} y2={20} stroke="#E5E7EB" strokeWidth={3.5} strokeLinecap="round" />
-                  <SvgText x={W - 468} y={24} fontSize={11} fontWeight="700" fill="#9AA3AD">entre</SvgText>
-                  <Line x1={W - 428} y1={20} x2={W - 402} y2={20} stroke="#E5E7EB" strokeWidth={4.5} strokeLinecap="round" strokeDasharray="2 7" />
-                  <SvgText x={W - 396} y={24} fontSize={11} fontWeight="700" fill="#9AA3AD">sort vers un retour</SvgText>
-                  <SvgText x={W - 22} y={24} textAnchor="end" fontSize={11} fontWeight="700" fill="#9AA3AD">✕ coupée · S solo · ⚡ 48 V · s’allume avec le son</SvgText>
-                </G>}
                 {/* faisceaux : un gros câble par cadre, jusqu'à ses prises */}
                 {bundles.map(({ z, cables }) => {
                   const r = zoneRect(z);
@@ -1186,12 +1305,14 @@ export function StageEditor({ client, theme }: { client: XAirClient; theme: Them
                   const lo = Math.min(...ports);
                   const hi = Math.max(...ports);
                   const ax = (r.x1 + r.x2) / 2;
-                  const y0 = STAGE_H + 4;
                   const yb = IN_Y - 22;
+                  const mine = selZone?.id === z.id || selObj?.zone === z.id;
+                  if (!cabAll && !mine) return null;
+                  const td = ortho([{ x: ax, y: r.y2 + 28 }, { x: ax, y: route.get('b' + z.id)?.y ?? LANE_TOP }, { x: (lo + hi) / 2, y: route.get('b' + z.id)?.y ?? LANE_TOP }, { x: (lo + hi) / 2, y: yb }]);
                   return (
-                    <G key={'b' + z.id} opacity={anySel && selZone?.id !== z.id ? 0.35 : 1}>
-                      <Path d={`M${ax} ${r.y2 + 28} L${ax} ${y0} C ${ax} ${y0 + 18}, ${(lo + hi) / 2} ${yb - 16}, ${(lo + hi) / 2} ${yb}`} stroke="#0B0D10" strokeWidth={16} fill="none" strokeLinecap="round" />
-                      <Path d={`M${ax} ${r.y2 + 28} L${ax} ${y0} C ${ax} ${y0 + 18}, ${(lo + hi) / 2} ${yb - 16}, ${(lo + hi) / 2} ${yb}`} stroke={z.color} strokeWidth={11} fill="none" strokeLinecap="round" />
+                    <G key={'b' + z.id} opacity={anySel && !mine ? 0.35 : 1}>
+                      <Path d={td} stroke="#0B0D10" strokeWidth={13} fill="none" strokeLinecap="round" />
+                      <Path d={td} stroke={z.color} strokeWidth={8} fill="none" strokeLinecap="round" />
                       <Line x1={lo} y1={yb} x2={hi} y2={yb} stroke={z.color} strokeWidth={6} strokeLinecap="round" />
                       {ports.map((x, k) => <Line key={k} x1={x} y1={yb} x2={x} y2={IN_Y - 11} stroke={z.color} strokeWidth={3} />)}
                     </G>

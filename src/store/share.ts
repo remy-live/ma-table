@@ -37,6 +37,18 @@ export async function makeBundle(snap: Snapshot | null, model?: string, who?: st
   return { app: 'Ma table', version: 3, date: new Date().toISOString(), from: { model, who }, snap, keys };
 }
 
+/** Ce qu'on choisit d'envoyer : les soirées (table réglée, scène), les préréglages et effets, ou seulement la soirée en cours. */
+export interface SharePick { soirees: boolean; presets: boolean; only: boolean }
+const G_SOIREES = ['scene', 'soirees', 'soiree', 'balance', 'ordre', 'salles', 'sceneShowOut', 'vueBranchements'];
+const G_PRESETS = ['mesPresets', 'mixTemplates', 'mesEffets', 'jeuxEffets', 'fxNoms'];
+const G_ONLY = ['scene', 'soiree', 'balance', 'ordre'];
+export function pickBundle(b: Bundle, p: SharePick): Bundle {
+  const ok = new Set<string>(p.only ? G_ONLY : [...(p.soirees ? G_SOIREES : []), ...(p.presets ? G_PRESETS : [])]);
+  const keys: Bundle['keys'] = {};
+  for (const k of SHARE_KEYS) if (ok.has(k) && b.keys[k] !== undefined) keys[k] = b.keys[k];
+  return { ...b, keys, snap: p.only || p.soirees ? b.snap : null };
+}
+
 /** Ce que contient un paquet, en mots, pour la fenêtre « Garder ? ». */
 export function describe(b: Bundle): string[] {
   const out: string[] = [];

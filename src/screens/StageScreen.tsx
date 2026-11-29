@@ -225,13 +225,13 @@ export function StageScreen(props: { client: XAirClient; theme: Theme; locked: b
               <HoldButton label="⏸ Pause · couper le public" sub="verrouillé : reste appuyé" color="#EF4444" bg="transparent" fg="#FCA5A5" subFg={theme.muted} onHold={() => client.set('/lr/mix/on', i(0))} style={{ minHeight: 46 }} />
             ) : (
             <Pressable onPress={() => client.set('/lr/mix/on', i(lrOn ? 0 : 1))} style={[styles.pause, { minHeight: 46, borderColor: '#EF4444', backgroundColor: lrOn ? 'transparent' : '#EF4444' }]}>
-              <Text style={{ color: lrOn ? '#FCA5A5' : '#1A0505', fontWeight: '800', fontSize: 14 }}>{lrOn ? '⏸ Pause · couper le public' : '▶ Remettre le son du public'}</Text>
-              <Text style={{ color: lrOn ? theme.muted : '#1A0505', fontSize: 10 }}>les retours des musiciens continuent</Text>
+              <Text style={{ color: lrOn ? '#FCA5A5' : '#1A0505', fontWeight: '800', fontSize: 14 }}>{lrOn ? '⏸ Pause entre deux morceaux' : '▶ Remettre le son du public'}</Text>
+              <Text style={{ color: lrOn ? theme.muted : '#1A0505', fontSize: 10 }}>le public n’entend plus rien · les retours continuent</Text>
             </Pressable>
             )}
         </View>
-        <Pressable onPress={saveNow} accessibilityLabel="Enregistrer mon mixage" style={[styles.pause, { minHeight: 46, paddingHorizontal: 14, borderColor: !snap || changed ? theme.accent : theme.line2, backgroundColor: !snap || changed ? theme.accent : 'transparent' }]}>
-          <Text numberOfLines={1} style={{ color: !snap || changed ? theme.onAccent : theme.text, fontWeight: '800', fontSize: 14 }}>{busy ? '…' : !snap ? '💾 Enregistrer mon mixage' : changed ? `💾 Enregistrer · ${changed} changé${changed > 1 ? 's' : ''}` : '✓ Mixage enregistré'}</Text>
+        <Pressable onPress={saveNow} accessibilityLabel="Garder ces réglages" style={[styles.pause, { minHeight: 46, paddingHorizontal: 14, borderColor: !snap || changed ? theme.accent : theme.line2, backgroundColor: !snap || changed ? theme.accent : 'transparent' }]}>
+          <Text numberOfLines={1} style={{ color: !snap || changed ? theme.onAccent : theme.text, fontWeight: '800', fontSize: 14 }}>{busy ? '…' : !snap ? '💾 Garder ces réglages' : changed ? `💾 Garder · ${changed} changé${changed > 1 ? 's' : ''}` : '✓ Réglages gardés'}</Text>
           <Text numberOfLines={1} style={{ color: !snap || changed ? theme.onAccent : theme.muted, fontSize: 10 }}>{snap ? `la dernière fois à ${hhmm(snap.at)}` : 'quand le son est bon'}</Text>
         </Pressable>
         <Pressable onPress={() => setToolsOpen(true)} accessibilityLabel="Outils : inviter, check-list, plan de scène, journal" style={[styles.pause, { minHeight: 46, paddingHorizontal: 16, borderColor: theme.line2, backgroundColor: 'transparent' }]}>
@@ -242,11 +242,11 @@ export function StageScreen(props: { client: XAirClient; theme: Theme; locked: b
       {toolsOpen && (
         <Pressable onPress={() => setToolsOpen(false)} style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'flex-end', justifyContent: 'flex-end', padding: 14, paddingBottom: 84 }}>
           <Pressable onPress={() => {}} style={[styles.card, { width: 380, gap: 8, backgroundColor: theme.panel, borderColor: theme.line2 }]}>
-            <Pressable onPress={() => { setToolsOpen(false); setSessOpen(true); }} accessibilityLabel="Renommer, changer de mixage, sauvegardes" style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Pressable onPress={() => { setToolsOpen(false); setSessOpen(true); }} accessibilityLabel="Renommer, changer de soirée, sauvegardes" style={{ minHeight: 44, justifyContent: 'center' }}>
               <Text style={[styles.kicker, { color: theme.muted }]}>MON MIXAGE</Text>
               <Text numberOfLines={1} style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>{cur?.name ?? '…'} <Text style={{ color: theme.muted, fontSize: 12 }}>✎ renommer, changer</Text></Text>
             </Pressable>
-            <Btn theme={theme} small icon="↺" label="Revenir au mixage enregistré" a11y="Revenir à l’enregistrement" disabled={!snap || !changed || locked} onPress={() => { setToolsOpen(false); askRestore(); }} />
+            <Btn theme={theme} small icon="↺" label="Revenir aux réglages gardés" a11y="Revenir à l’enregistrement" disabled={!snap || !changed || locked} onPress={() => { setToolsOpen(false); askRestore(); }} />
             <ClipHistoryCard client={client} theme={theme} onOpen={(c) => { setToolsOpen(false); setGainCh(c); }} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {toolBtn('📱 Inviter', 'il règle son retour', () => { setToolsOpen(false); setInvite(true); }, { bg: '#13261E', bd: '#1F6F4A', fg: '#A7F3D0', sub: '#6EE7B7' })}
@@ -282,10 +282,10 @@ export function StageScreen(props: { client: XAirClient; theme: Theme; locked: b
               <Text numberOfLines={1} style={{ color: theme.text, fontSize: 16, fontWeight: '800' }}>{cur?.name ?? '…'} <Text style={{ color: theme.muted, fontSize: 13 }}>✎</Text></Text>
             </Pressable>
             <Text style={{ color: !snap ? theme.muted : changed ? SEM.warnSoft : theme.ok, fontSize: 12, fontWeight: '700' }}>
-              {!snap ? 'Pas encore enregistrée. Quand le son est bon, enregistre : tu pourras y revenir d’un geste.' : changed ? `Enregistrée à ${hhmm(snap.at)} · ${changed} réglage${changed > 1 ? 's' : ''} bougé${changed > 1 ? 's' : ''} depuis` : `✓ Enregistrée à ${hhmm(snap.at)} · rien n’a bougé`}
+              {!snap ? 'Pas encore gardée. Quand le son est bon, garde ces réglages : tu pourras y revenir d’un geste.' : changed ? `Gardée à ${hhmm(snap.at)} · ${changed} réglage${changed > 1 ? 's' : ''} bougé${changed > 1 ? 's' : ''} depuis` : `✓ Gardée à ${hhmm(snap.at)} · rien n’a bougé`}
             </Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Btn theme={theme} kind={!snap || changed ? 'primary' : 'outline'} icon="💾" label={busy ? '…' : 'Enregistrer'} onPress={saveNow} style={{ flex: 1 }} />
+              <Btn theme={theme} kind={!snap || changed ? 'primary' : 'outline'} icon="💾" label={busy ? '…' : 'Garder'} onPress={saveNow} style={{ flex: 1 }} />
               <Btn theme={theme} icon="↺" label="Revenir" a11y="Revenir à l’enregistrement" disabled={!snap || !changed || locked} onPress={askRestore} style={{ flex: 1 }} />
             </View>
             <Btn theme={theme} kind="ghost" small label="Nouvelle soirée · anciennes soirées · sauvegardes ›" onPress={() => setSessOpen(true)} />
@@ -298,7 +298,7 @@ export function StageScreen(props: { client: XAirClient; theme: Theme; locked: b
             {locked && lrOn ? <HoldButton label="⏸ Pause : couper le son du public (façade)" sub="verrouillé : reste appuyé" color="#EF4444" bg="transparent" fg="#FCA5A5" subFg={theme.muted} onHold={() => client.set('/lr/mix/on', i(0))} style={{ minHeight: 60 }} /> : (
             <Pressable onPress={() => client.set('/lr/mix/on', i(lrOn ? 0 : 1))} style={[styles.pause, { borderColor: '#EF4444', backgroundColor: lrOn ? 'transparent' : '#EF4444' }]}>
               <Text style={{ color: lrOn ? '#FCA5A5' : '#1A0505', fontWeight: '800', fontSize: 15 }}>{lrOn ? '⏸ Pause : couper le son du public (façade)' : '▶ Remettre le son'}</Text>
-              <Text style={{ color: lrOn ? theme.muted : '#1A0505', fontSize: 11 }}>les retours des musiciens continuent</Text>
+              <Text style={{ color: lrOn ? theme.muted : '#1A0505', fontSize: 11 }}>le public n’entend plus rien · les retours continuent</Text>
             </Pressable>
             )}
           </View>

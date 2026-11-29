@@ -18,7 +18,7 @@ export type Kind =
 export type CableType = 'jack' | 'xlr';
 export interface StageObj { id: string; kind: Kind; x: number; y: number; name: string; zone?: string; plug?: number }
 /** dca : en lien fort, le groupe (DCA 1..4) de la table qui correspond à ce cadre. */
-export interface Zone { id: string; name: string; color: string; x: number; y: number; w: number; h: number; bundled?: boolean; drums?: boolean; dca?: number }
+export interface Zone { id: string; name: string; color: string; x: number; y: number; w: number; h: number; bundled?: boolean; drums?: boolean; dca?: number; /** taille tirée à la main : le cadre ne rétrécit plus tout seul (✨ le resserre) */ manual?: boolean }
 /** Bout d'un câble : un bloc, une entrée de la table (1..18) ou une sortie ('aux1'..'aux6', 'mainL', 'mainR'). */
 export type End = { o: string } | { plug: number } | { out: string };
 export interface StageCable { id: string; a: End; b: End; type: CableType }
@@ -337,7 +337,14 @@ export function fitZone(st: Stage, zid: string): Stage {
   const y2 = Math.min(1, Math.max(...ys) + 0.13);
   const w = Math.max(0.12, x2 - x1);
   const h = Math.max(0.24, y2 - y1);
-  return { ...st, zones: zonesOf(st).map((z) => (z.id === zid ? { ...z, x: Math.min(x1, 1 - w), y: Math.min(y1, 1 - h), w, h } : z)) };
+  return { ...st, zones: zonesOf(st).map((z) => {
+    if (z.id !== zid) return z;
+    const fx = Math.min(x1, 1 - w), fy = Math.min(y1, 1 - h);
+    if (!z.manual) return { ...z, x: fx, y: fy, w, h };
+    // agrandi à la main : il ne fait que s'étendre pour garder ses blocs
+    const nx = Math.min(z.x, fx), ny = Math.min(z.y, fy);
+    return { ...z, x: nx, y: ny, w: Math.max(z.x + z.w, fx + w) - nx, h: Math.max(z.y + z.h, fy + h) - ny };
+  }) };
 }
 /** Un bloc posé : il entre dans le cadre où on l'a lâché (ou en sort), et les cadres concernés s'adaptent. */
 export function dropAndFit(st: Stage, oid: string): Stage {
@@ -513,4 +520,91 @@ export function groupsToStage(st: Stage, groups: TableGroup[]): Stage {
     out = fitZone(out, zid);
   }
   return pruneZones(out);
+}
+
+/** Ranger la scène : les cadres et les blocs seuls s'alignent de gauche à droite dans l'ordre des prises,
+ *  sans se chevaucher ; les retours restent devant. rowH = hauteur d'un bloc avec son nom (en part de scène). */
+export function tidy(st: Stage, rowH = 0.24): Stage {
+  const DX = 0.085, GAP = 0.016;
+  const plugKey = (o: StageObj) => o.plug ?? plugOf(st, o.id) ?? 99;
+  let objs = st.objs.map((o) => ({ ...o }));
+  // « À placer » n'est qu'une salle d'attente : ses blocs redeviennent libres
+  const waiting = new Set(zonesOf(st).filter((z) => z.name === 'À placer').map((z) => z.id));
+  objs = objs.map((o) => (o.zone && waiting.has(o.zone) ? { ...o, zone: undefined } : o));
+  let zones = zonesOf(st).filter((z) => !waiting.has(z.id)).map((z) => ({ ...z }));
+  type Unit = { key: number; zone?: Zone; ids: string[]; cols: number; rows: number; minW: number };
+  const units: Unit[] = [];
+  for (const z of zones) {
+    const m = objs.filter((o) => o.zone === z.id).sort((a, b) => plugKey(a) - plugKey(b) || a.y - b.y || a.x - b.x);
+    if (!m.length) continue;
+    const cols = m.length <= 2 ? 1 : m.length <= 4 ? 2 : 3;
+    units.push({ key: Math.min(...m.map(plugKey)) + z.x / 100, zone: z, ids: m.map((o) => o.id), cols, rows: Math.ceil(m.length / cols), minW: 0.02 + z.name.length * 0.008 });
+  }
+  for (const o of objs) if (!o.zone && family(o.kind) !== 'monitor') units.push({ key: plugKey(o) + o.x / 100, ids: [o.id], cols: 1, rows: 1, minW: 0 });
+  units.sort((a, b) => a.key - b.key);
+  const X0 = 0.02, X1 = 0.98, Y0 = 0.08, PAD = 0.014;
+  const at = new Map<string, { x: number; y: number }>();
+  // une passe de placement : renvoie le nombre de rangées et le bas atteint
+  const layout = (dx: number, rh: number, apply: boolean) => {
+    let x = X0, y = Y0, rowMax = 0, bottom = 0, lines = 1;
+    for (const u of all) {
+      const w = Math.max(u.cols * dx + PAD, u.minW);
+      const h = u.zone ? u.rows * rh + 0.05 : rh;
+      if (x + w > X1 && x > X0) { x = X0; y += rowMax + 0.07; rowMax = 0; lines++; }
+      if (apply) {
+        u.ids.forEach((id, i) => at.set(id, { x: x + (w - u.cols * dx) / 2 + dx / 2 + (i % u.cols) * dx, y: y + (u.zone ? 0.03 : 0) + rh * 0.42 + Math.floor(i / u.cols) * rh }));
+        if (u.zone) { u.zone.x = x; u.zone.y = y; u.zone.w = w; u.zone.h = h; u.zone.manual = false; }
+      }
+      x += w + GAP;
+      rowMax = Math.max(rowMax, h);
+      bottom = Math.max(bottom, y + h);
+    }
+    return { lines, bottom };
+  };
+  // d'abord tout sur une rangée, en serrant un peu les blocs s'il le faut ;
+  // sinon plusieurs rangées, moins hautes, pour que tout tienne sur la scène (les retours gardent le devant)
+  const monObjs = objs.filter((o) => family(o.kind) === 'monitor' && !o.zone).sort((a, b) => a.x - b.x);
+  let all = units;
+  let dx = DX, rh = rowH;
+  const fit = (limit: number) => {
+    dx = DX; rh = rowH;
+    while (dx > 0.066 && layout(dx, rh, false).lines > 1) dx -= 0.002;
+    if (layout(dx, rh, false).lines > 1) dx = 0.074;
+    // on ne serre jamais au point que deux blocs se recouvrent
+    for (let k = 0; k < 6 && layout(dx, rh, false).bottom > limit && rh > rowH * 0.9; k++) rh *= 0.98;
+    return layout(dx, rh, false).bottom <= limit;
+  };
+  let inline = false;
+  if (!fit(monObjs.length ? 0.98 - rowH * 0.85 : 0.97) && monObjs.length) {
+    // scène trop basse pour garder une rangée de retours devant : ils se rangent au bout de la ligne
+    inline = true;
+    all = [...units, ...monObjs.map((o) => ({ key: 999, ids: [o.id], cols: 1, rows: 1, minW: 0 }))];
+    fit(0.97);
+  }
+  const bottom = layout(dx, rh, true).bottom;
+  // les retours : devant, à leur place de gauche à droite, sans se toucher
+  const mons = inline ? [] : monObjs;
+  const my = Math.min(0.95, Math.max(0.86, bottom + rowH * 0.5));
+  let last = -1;
+  for (const o of mons) { const nx = Math.min(0.96, Math.max(o.x, last + 0.12, 0.05)); at.set(o.id, { x: nx, y: my }); last = nx; }
+  objs = objs.map((o) => { const p = at.get(o.id); return p ? { ...o, x: Math.min(0.98, p.x), y: Math.min(0.97, p.y) } : o; });
+  return pruneZones({ ...st, objs, zones });
+}
+
+/** Ranger un seul cadre : ses blocs se remettent en grille, le cadre se resserre autour (son coin haut-gauche ne bouge pas). */
+export function tidyZone(st: Stage, zid: string, rowH = 0.24): Stage {
+  const z = zonesOf(st).find((q) => q.id === zid);
+  if (!z) return st;
+  const DX = 0.085;
+  const key = (o: StageObj) => o.plug ?? plugOf(st, o.id) ?? 99;
+  const m = st.objs.filter((o) => o.zone === zid).sort((a, b) => key(a) - key(b) || a.y - b.y || a.x - b.x);
+  if (!m.length) return st;
+  const cols = m.length <= 2 ? 1 : m.length <= 4 ? 2 : 3;
+  const rows = Math.ceil(m.length / cols);
+  const w = Math.max(cols * DX + 0.02, 0.03 + z.name.length * 0.009);
+  const h = rows * rowH + 0.05;
+  const x = Math.max(0, Math.min(1 - w, z.x));
+  const y = Math.max(0, Math.min(1 - h, z.y));
+  const at = new Map(m.map((o, i) => [o.id, { x: x + (w - cols * DX) / 2 + DX / 2 + (i % cols) * DX, y: y + 0.03 + rowH * 0.42 + Math.floor(i / cols) * rowH }]));
+  return { ...st, objs: st.objs.map((o) => { const p = at.get(o.id); return p ? { ...o, ...p } : o; }), zones: zonesOf(st).map((q) => (q.id === zid ? { ...q, x, y, w, h, manual: false } : q)) };
 }

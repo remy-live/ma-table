@@ -164,13 +164,13 @@ export function MixerScreen(props: { client: XAirClient; theme: Theme; stripWidt
   const [viewRaw, setViewRaw] = useState<StripView>(() => lastStripView ?? 'full');
   const setView = (v: StripView | ((o: StripView) => StripView)) => setViewRaw((o) => { const n = typeof v === 'function' ? v(o) : v; lastStripView = n; return n; });
   // mode simple : toujours les tranches, réduites à l'essentiel
-  const view: StripView = simple ? 'full' : viewRaw;
+  // le dessin du câblage n'est plus ici : il est dans Branchements › Câbles
+  const view = (simple || viewRaw === 'table' ? 'full' : viewRaw) as StripView;
   useEffect(() => { if (lastStripView == null) load<StripView>('vueTable', 'full').then((v) => v && setView(v)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const VIEWS: { id: StripView; label: string; icon: string }[] = [
     { id: 'full', label: 'Complète', icon: '▥' },
     { id: 'compact', label: 'Compacte', icon: '▤' },
     { id: 'gains', label: 'Gains', icon: '◎' },
-    { id: 'table', label: 'Table', icon: '▦' },
   ].filter((v) => wide || v.id !== 'table') as { id: StripView; label: string; icon: string }[];
   const pickView = (n: StripView) => {
     if (n === view) return;
@@ -345,7 +345,7 @@ export function MixerScreen(props: { client: XAirClient; theme: Theme; stripWidt
       {(target.kind === 'bus' || target.kind === 'main') && (
         <Pressable onPress={() => setLarsen(true)} onLongPress={() => showTip('Ça siffle (larsen) ? Repère la note qui siffle dans ce mélange et la creuse, sans toucher aux autres.')} accessibilityLabel="Ça siffle ?" style={[styles.iconBtn, { borderColor: '#F87171' }]}>
           <Text style={{ fontSize: 16 }}>🔔</Text>
-          <Text style={{ color: '#FCA5A5', fontSize: 9, fontWeight: '800' }}>Siffle ?</Text>
+          <Text style={{ color: '#FCA5A5', fontSize: 9, fontWeight: '800' }}>Ça siffle ?</Text>
         </Pressable>
       )}
     </>

@@ -48,7 +48,7 @@ export function MoreSheet(props: { theme: Theme; visible: boolean; current: Sect
     ...(props.onRec ? [['rec', 'Enregistrer', 'Enregistrer la répétition ou le concert · mes enregistrements'] as ['rec', string, string]] : []),
     ['effets', 'Effets', 'Réverbe, écho… et qui les utilise'],
     ['branchements', 'Branchements', 'Qui entend quoi : câbles, bulles, scène'],
-    ['mixages', 'Mes mixages', 'Nouveau mixage, modèles, reprendre un ancien'],
+    ['mixages', 'Mes soirées', 'Nouvelle soirée, modèles, reprendre une ancienne, partager'],
     ['reglages', 'Réglages', 'Mode simple, les mots, l’apparence, la connexion'],
     ['quitter', 'Quitter la table', 'Revenir à l’accueil (la table garde son mix)'],
   ];
@@ -112,7 +112,7 @@ export function NavBar(props: { theme: Theme; current: Section; locked: boolean;
         {tab('table', <Icon id="table" color={col(props.current === 'table', props.locked)} size={24} />, 'Table', props.current === 'table', () => go('table'), HELP.table)}
         {tab('scene', <Icon id="scene" color={col(props.current === 'scene')} size={24} />, 'Concert', props.current === 'scene', () => go('scene'), HELP.concert)}
         {tab('aide', <Icon id="aide" color="#6EE7B7" size={24} />, 'Aide', false, props.onHelp, HELP.aide, true)}
-        {tab('plus', <Text style={{ color: col(inMore, props.locked), fontSize: 20, fontWeight: '900', lineHeight: 24 }}>•••</Text>, 'Plus', inMore, () => props.onMore?.(), 'Plus : effets, branchements, mixages, réglages, quitter.')}
+        {tab('plus', <Text style={{ color: col(inMore, props.locked), fontSize: 20, fontWeight: '900', lineHeight: 24 }}>•••</Text>, 'Plus', inMore, () => props.onMore?.(), 'Plus : effets, branchements, soirées, réglages, quitter.')}
       </View>
     );
   }
@@ -146,10 +146,10 @@ export function NavBar(props: { theme: Theme; current: Section; locked: boolean;
         );
       })}
       {props.onMixes && vertical && (
-        <Pressable onPress={props.onMixes} onLongPress={() => showTip('Mes mixages : nouveau mixage avec son nom, modèles (artiste solo, groupe…), reprendre un ancien.')} accessibilityLabel="Mes mixages" style={[styles.item, tight && { height: 58 }, props.mixesActive && { backgroundColor: theme.panel }]}>
+        <Pressable onPress={props.onMixes} onLongPress={() => showTip('Mes soirées : nouvelle soirée avec son nom, modèles (artiste solo, groupe…), reprendre une ancienne, partager.')} accessibilityLabel="Mes soirées" style={[styles.item, tight && { height: 58 }, props.mixesActive && { backgroundColor: theme.panel }]}>
           {props.mixesActive && <View style={[styles.mark, { backgroundColor: theme.accent }]} />}
           <Icon id="mixages" color={props.mixesActive ? theme.accent : theme.muted} size={26} />
-          <Text numberOfLines={1} style={{ color: props.mixesActive ? theme.accent : theme.muted, fontSize: 11, fontWeight: props.mixesActive ? '800' : '600' }}>Mixages</Text>
+          <Text numberOfLines={1} style={{ color: props.mixesActive ? theme.accent : theme.muted, fontSize: 11, fontWeight: props.mixesActive ? '800' : '600' }}>Soirées</Text>
         </Pressable>
       )}
       {props.onQuit && vertical && <View style={{ flex: 1 }} />}

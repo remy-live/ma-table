@@ -2,7 +2,7 @@
 // reprendre une ancienne, envoyer / recevoir, et les filets de sécurité
 // (sauvegardes automatiques, copie dans la table).
 import React, { useEffect, useState } from 'react';
-import { shareBackup, pickAndRestore } from '../store/backup';
+import { ShareSheet } from './ShareSheet';
 import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { bottomPad } from '../ui/immersive';
 import {
@@ -32,8 +32,7 @@ export function SessionsScreen(props: { client: XAirClient; theme: Theme; visibl
   const [mine, setMine] = useState<MyTemplate[]>([]);
   const [tplName, setTplName] = useState<string | null>(null);
   const [rename, setRename] = useState<string | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
-  const [importTxt, setImportTxt] = useState('');
+  const [share, setShare] = useState(false);
   const [changes, setChanges] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [tick, setTick] = useState(0);
@@ -97,24 +96,13 @@ export function SessionsScreen(props: { client: XAirClient; theme: Theme; visibl
       { text: 'Copier', onPress: () => { saveToTable(client, slot, s.name); say(`Emplacement ${slot} de la table : « ${s.name.slice(0, 12)} »`); } },
     ]);
   };
-  const doImport = async () => {
-    try {
-      const r = await importText(importTxt);
-      setImportTxt('');
-      setImportOpen(false);
-      Alert.alert('Reçu', `Restauré : ${r.restored.join(', ')}.${r.session ? ' La soirée est dans la liste : « Reprendre » pour l’envoyer à la table.' : ''}`);
-      refresh();
-    } catch {
-      Alert.alert('Impossible', 'Colle le texte complet d’une sauvegarde « Ma table ».');
-    }
-  };
   const tableSlots = Array.from({ length: 64 }, (_, k) => k + 1).map((n) => ({ n, name: String(client.get(snapNamePath(n)) ?? '') })).filter((x) => x.name);
   void tick;
 
   return (
     <Shell embedded={props.embedded} visible={props.visible} onClose={props.onClose}>
       <View style={[styles.root, { backgroundColor: theme.bg, paddingBottom: bottomPad() }]}>
-        <ScreenHeader theme={theme} title="Mes mixages" sub="Un mixage = tout le réglage de la table et le plan de scène, avec son nom" style={{ paddingHorizontal: 0 }}>
+        <ScreenHeader theme={theme} title="Mes soirées" sub="Une soirée = tout le réglage de la table et le plan de scène, avec son nom" style={{ paddingHorizontal: 0 }}>
           {!props.embedded && <Btn theme={theme} kind="primary" label="Fermer" onPress={props.onClose} />}
         </ScreenHeader>
         <ScrollView contentContainerStyle={wideS ? { flexDirection: 'row', gap: 12, paddingBottom: 20, alignItems: 'flex-start' } : { gap: 12, paddingBottom: 40 }}>
@@ -128,19 +116,19 @@ export function SessionsScreen(props: { client: XAirClient; theme: Theme; visibl
                 <Text style={{ color: '#A7F3D0', fontSize: 12 }}>Depuis {when(cur.startedAt)}{changes !== null ? ` · ${changes} réglage${changes > 1 ? 's' : ''} depuis l’enregistrement` : ''}</Text>
               </Pressable>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Pressable onPress={doSave} style={[styles.btn, { backgroundColor: '#34D399' }]}><Text style={{ color: '#052E1F', fontWeight: '800', fontSize: 14 }}>{saved ? '✓ Enregistrée' : 'Enregistrer maintenant'}</Text></Pressable>
-                <Pressable onPress={() => setAsking((x) => !x)} style={[styles.btn, { borderColor: '#34D399', borderWidth: 1 }]}><Text style={{ color: '#A7F3D0', fontWeight: '800', fontSize: 14 }}>＋ Nouveau mixage</Text></Pressable>
+                <Pressable onPress={doSave} style={[styles.btn, { backgroundColor: '#34D399' }]}><Text style={{ color: '#052E1F', fontWeight: '800', fontSize: 14 }}>{saved ? '✓ Gardée' : 'Garder maintenant'}</Text></Pressable>
+                <Pressable onPress={() => setAsking((x) => !x)} style={[styles.btn, { borderColor: '#34D399', borderWidth: 1 }]}><Text style={{ color: '#A7F3D0', fontWeight: '800', fontSize: 14 }}>＋ Nouvelle soirée</Text></Pressable>
                 <Pressable onPress={() => setTplName(cur?.name ?? '')} style={[styles.btn, { borderColor: '#34D399', borderWidth: 1 }]}><Text style={{ color: '#A7F3D0', fontWeight: '800', fontSize: 14 }}>★ Comme modèle</Text></Pressable>
               </View>
             </View>
           )}
           {asking && (
             <View style={[styles.card, { backgroundColor: theme.panel, borderColor: theme.accent }]}>
-              <Text style={{ color: theme.text, fontSize: 16, fontWeight: '800' }}>＋ Nouveau mixage</Text>
+              <Text style={{ color: theme.text, fontSize: 16, fontWeight: '800' }}>＋ Nouvelle soirée</Text>
               <TextInput value={newName} onChangeText={setNewName} placeholder="Son nom : Concert Bar du Port, Répète jeudi…" placeholderTextColor={theme.muted} maxLength={40} style={[styles.input, { color: theme.text, borderColor: theme.accent, backgroundColor: theme.deep, fontSize: 16, fontWeight: '800' }]} />
               <Text style={{ color: theme.muted, fontSize: 12 }}>« {cur?.name} » est d’abord enregistré tel quel. On part de :</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {([['same', 'Le mixage actuel', 'pour enchaîner un autre set'], ['balance', 'Le dernier enregistrement', 'on annule ce qui a bougé'], ['blank', 'Une table vide', 'noms, groupes, envois effacés']] as [StartFrom, string, string][]).map(([id, l, sub]) => (
+                {([['same', 'Le réglage actuel', 'pour enchaîner un autre set'], ['balance', 'Le dernier enregistrement', 'on annule ce qui a bougé'], ['blank', 'Une table vide', 'noms, groupes, envois effacés']] as [StartFrom, string, string][]).map(([id, l, sub]) => (
                   <Pressable key={id} onPress={() => setFrom(id)} accessibilityState={{ selected: from === id }} style={[styles.opt, styles.optS, { borderColor: from === id ? theme.accent : theme.line, backgroundColor: from === id ? '#1F1C14' : theme.deep }]}>
                     <Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>{l}</Text>
                     <Text style={{ color: theme.muted, fontSize: 11 }}>{sub}</Text>
@@ -158,53 +146,34 @@ export function SessionsScreen(props: { client: XAirClient; theme: Theme; visibl
               </View>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Pressable onPress={() => setAsking(false)} style={[styles.btn, { borderColor: theme.line2, borderWidth: 1 }]}><Text style={{ color: theme.text, fontWeight: '700' }}>Annuler</Text></Pressable>
-                <Pressable onPress={doNew} style={[styles.btn, { backgroundColor: theme.accent, flex: 2 }]}><Text style={{ color: theme.onAccent, fontWeight: '800' }}>Démarrer « {newName.trim() || TEMPLATES.find((t) => t.key === from)?.name || mine.find((t) => t.key === from)?.name || 'nouveau mixage'} »</Text></Pressable>
+                <Pressable onPress={doNew} style={[styles.btn, { backgroundColor: theme.accent, flex: 2 }]}><Text style={{ color: theme.onAccent, fontWeight: '800' }}>Démarrer « {newName.trim() || TEMPLATES.find((t) => t.key === from)?.name || mine.find((t) => t.key === from)?.name || 'nouvelle soirée'} »</Text></Pressable>
               </View>
             </View>
           )}
           {tplName !== null && (
             <View style={[styles.card, { backgroundColor: theme.panel, borderColor: '#34D399' }]}>
-              <Text style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>★ Enregistrer comme modèle</Text>
-              <Text style={{ color: theme.muted, fontSize: 12 }}>Tout le réglage de la table et le plan de scène deviennent un point de départ pour un prochain « Nouveau mixage ».</Text>
+              <Text style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>★ Garder comme modèle</Text>
+              <Text style={{ color: theme.muted, fontSize: 12 }}>Tout le réglage de la table et le plan de scène deviennent un point de départ pour une prochaine « Nouvelle soirée ».</Text>
               <TextInput value={tplName} onChangeText={setTplName} placeholder="Mon groupe du samedi" placeholderTextColor={theme.muted} maxLength={30} style={[styles.input, { color: theme.text, borderColor: '#34D399', backgroundColor: theme.deep }]} />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Pressable onPress={() => setTplName(null)} style={[styles.btn, { borderColor: theme.line2, borderWidth: 1 }]}><Text style={{ color: theme.text, fontWeight: '700' }}>Annuler</Text></Pressable>
-                <Pressable onPress={async () => { setMine(await saveAsTemplate(client, tplName || cur?.name || 'Mon modèle')); setTplName(null); Alert.alert('Modèle enregistré', 'Il est proposé dans « ＋ Nouveau mixage ».'); }} style={[styles.btn, { backgroundColor: '#34D399', flex: 2 }]}><Text style={{ color: '#052E1F', fontWeight: '800' }}>Enregistrer le modèle</Text></Pressable>
+                <Pressable onPress={async () => { setMine(await saveAsTemplate(client, tplName || cur?.name || 'Mon modèle')); setTplName(null); Alert.alert('Modèle enregistré', 'Il est proposé dans « ＋ Nouvelle soirée ».'); }} style={[styles.btn, { backgroundColor: '#34D399', flex: 2 }]}><Text style={{ color: '#052E1F', fontWeight: '800' }}>Garder le modèle</Text></Pressable>
               </View>
             </View>
           )}
 
           </View>
           <View style={{ flex: wideS ? 1 : undefined, gap: 12 }}>
-          {/* TOUT SAUVEGARDER : un fichier, vers Google Drive ou ailleurs */}
-          <View style={[styles.card, { backgroundColor: theme.panel, borderColor: '#60A5FA' }]}>
-            <Text style={{ color: theme.text, fontSize: 16, fontWeight: '800' }}>☁ Tout sauvegarder (Google Drive, mail…)</Text>
-            <Text style={{ color: theme.muted, fontSize: 12 }}>Un seul fichier avec toutes les soirées, ta scène, tes effets et les réglages de l’appli. Choisis « Drive » dans le menu qui s’ouvre. Pour le reprendre sur un autre appareil : « Reprendre un fichier ».</Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable onPress={() => shareBackup().catch(() => Alert.alert('Impossible', 'La sauvegarde n’a pas pu être préparée.'))} style={[styles.btn, { backgroundColor: '#60A5FA' }]}><Text style={{ color: '#061A33', fontWeight: '800', fontSize: 14 }}>↗ Sauvegarder vers…</Text></Pressable>
-              <Pressable onPress={async () => {
-                try {
-                  const n = await pickAndRestore();
-                  if (n === null) return;
-                  Alert.alert('Repris', `${n} éléments repris (soirées, scène, réglages). Rouvre les écrans pour les voir.`);
-                  refresh();
-                } catch { Alert.alert('Impossible', 'Ce fichier n’est pas une sauvegarde complète « Ma table ».'); }
-              }} style={[styles.btn, { borderColor: '#60A5FA', borderWidth: 1 }]}><Text style={{ color: '#93C5FD', fontWeight: '800', fontSize: 14 }}>Reprendre un fichier</Text></Pressable>
-            </View>
-          </View>
+          {/* PARTAGER / METTRE À L'ABRI : la même fenêtre que sur l'accueil */}
+          <Pressable onPress={() => setShare(true)} style={[styles.card, { backgroundColor: theme.panel, borderColor: '#60A5FA' }]}>
+            <Text style={{ color: theme.text, fontSize: 16, fontWeight: '800' }}>🔗 Partager / mettre à l’abri ›</Text>
+            <Text style={{ color: theme.muted, fontSize: 12 }}>Envoyer mes soirées à un ami (QR code ou fichier), en recevoir, ou tout sauvegarder dans Drive.</Text>
+          </Pressable>
+          <ShareSheet theme={theme} visible={share} onClose={() => { setShare(false); refresh(); }} client={client} />
 
-          {/* ENREGISTRÉES */}
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={[styles.kicker, { color: theme.muted, flex: 1 }]}>MIXAGES ENREGISTRÉS</Text>
-            <Pressable onPress={() => setImportOpen((x) => !x)} style={{ padding: 4 }}><Text style={{ color: theme.accent, fontSize: 12, fontWeight: '700' }}>Recevoir une soirée</Text></Pressable>
-          </View>
-          {importOpen && (
-            <View style={[styles.card, { backgroundColor: theme.panel, borderColor: theme.line }]}>
-              <TextInput value={importTxt} onChangeText={setImportTxt} multiline placeholder="Colle ici le texte reçu (mail, message, Drive…)" placeholderTextColor={theme.muted} style={[styles.input, { color: theme.text, borderColor: theme.line2, backgroundColor: theme.deep, minHeight: 80 }]} />
-              <Pressable onPress={doImport} disabled={!importTxt} style={[styles.btn, { backgroundColor: theme.accent, opacity: importTxt ? 1 : 0.5 }]}><Text style={{ color: theme.onAccent, fontWeight: '800' }}>Ajouter à mes soirées</Text></Pressable>
-            </View>
-          )}
-          {list.length === 0 && <Text style={{ color: theme.muted, fontSize: 13 }}>Aucune pour l’instant. « Enregistrer maintenant » garde la soirée en cours.</Text>}
+          {/* GARDÉES */}
+          <Text style={[styles.kicker, { color: theme.muted }]}>SOIRÉES GARDÉES</Text>
+          {list.length === 0 && <Text style={{ color: theme.muted, fontSize: 13 }}>Aucune pour l’instant. « Garder maintenant » garde la soirée en cours.</Text>}
           {list.filter((s) => s.id !== cur?.id).map((s) => (
             <View key={s.id} style={[styles.row, { backgroundColor: theme.panel, borderColor: theme.line }]}>
               <View style={[styles.date, { backgroundColor: theme.deep }]}>

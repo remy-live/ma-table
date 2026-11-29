@@ -104,7 +104,7 @@ export function FirstRun(props: { client: XAirClient; theme: Theme; visible: boo
                   );
                 })}
               </View>
-              <TextInput value={name} onChangeText={setName} placeholder="Nom du mixage (facultatif) : Bar du Port, Répète jeudi…" placeholderTextColor={theme.muted} maxLength={40}
+              <TextInput value={name} onChangeText={setName} placeholder="Nom de la soirée (facultatif) : Bar du Port, Répète jeudi…" placeholderTextColor={theme.muted} maxLength={40}
                 style={{ minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: theme.line2, backgroundColor: theme.deep, color: theme.text, paddingHorizontal: 12, fontSize: 15, fontWeight: '700' }} />
             </View>
           )}

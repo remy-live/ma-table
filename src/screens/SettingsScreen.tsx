@@ -73,6 +73,7 @@ function LevelBox({ theme, prefs, set, compact }: { theme: Theme; prefs: Prefs; 
 }
 
 export function SettingsScreen(props: { client: XAirClient; theme: Theme; prefs: Prefs; onPrefs: (p: Prefs) => void; onDisconnect: () => void }) {
+  const [allThemes, setAllThemes] = useState(false);
   const { theme, prefs } = props;
   const [part, setPart] = useState<'look' | 'conn'>('look');
   const { width } = useWindowDimensions();
@@ -97,9 +98,12 @@ export function SettingsScreen(props: { client: XAirClient; theme: Theme; prefs:
       <ScreenHeader theme={theme} title="Réglages" sub="Le design, le confort et la liaison avec la table, d’un coup d’œil" />
       <View style={{ flex: 1, flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingBottom: 10 }}>
         <View style={{ flex: 1.75, gap: 6 }}>
-          <Text style={[styles.kicker, { color: theme.muted }]}>DESIGN · {THEME_ORDER.length} au choix · touche pour essayer</Text>
+          <Text style={[styles.kicker, { color: theme.muted }]}>DESIGN · touche pour essayer</Text>
           <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignContent: 'flex-start' }}>
-            {THEME_ORDER.map((id) => <ThemeCard key={id} t={THEMES[id]} on={prefs.theme === id} accent={theme.accent} onPress={() => set({ theme: id })} />)}
+            {(allThemes ? THEME_ORDER : [...THEME_ORDER.slice(0, 8), ...THEME_ORDER.slice(8).filter((id) => id === prefs.theme)]).map((id) => <ThemeCard key={id} t={THEMES[id]} on={prefs.theme === id} accent={theme.accent} onPress={() => set({ theme: id })} />)}
+            <Pressable onPress={() => setAllThemes((x) => !x)} style={{ width: '100%', minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.line2, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 13 }}>{allThemes ? 'Moins de designs' : `Voir les ${THEME_ORDER.length} designs`}</Text>
+            </Pressable>
           </View>
         </View>
         <View style={{ flex: 1, gap: 8 }}>

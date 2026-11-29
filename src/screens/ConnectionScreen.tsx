@@ -80,7 +80,6 @@ export function ConnectionScreen({ client, theme, onDisconnect, compact }: { cli
   );
   if (compact) return (
     <View style={{ gap: 8 }}>
-      <DemoModelPicker client={client} theme={theme} />
       {status === 'perdu' && <Text style={{ color: '#FCA5A5', fontWeight: '800', fontSize: 13 }}>Liaison perdue · reconnexion en cours (la table garde son mix)</Text>}
       <View style={[styles.cardS, { backgroundColor: theme.panel, borderColor: theme.line, flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 26 }}>
@@ -93,25 +92,9 @@ export function ConnectionScreen({ client, theme, onDisconnect, compact }: { cli
         </View>
       </View>
       {link('Réseau de la table', 'Partage de connexion, routeur, câble ou Wi-Fi de la table', theme.accent, () => setNetOpen(true))}
-      {link('Mes soirées et sauvegardes', 'Enregistrer, nouvelle soirée, reprendre, copie dans la table', '#34D399', () => setSessOpen(true))}
-      <Pressable onPress={() => setShare(true)} style={[styles.btnS, { borderColor: theme.accent, borderWidth: 1.5, flexDirection: 'row', gap: 8 }]}>
-        <Text style={{ fontSize: 16 }}>🤝</Text><Text style={{ color: theme.text, fontWeight: '800', fontSize: 13 }}>Partager tout avec un ami (QR animé, fichier)</Text>
-      </Pressable>
-      <ShareSheet theme={theme} visible={share} onClose={() => setShare(false)} client={client} />
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        <Pressable onPress={doExport} style={[styles.btnS, { flex: 1, backgroundColor: theme.accent }]}><Text style={{ color: theme.onAccent, fontWeight: '800', fontSize: 13 }}>Exporter</Text></Pressable>
-        <Pressable onPress={() => setImpOpen((x) => !x)} style={[styles.btnS, { flex: 1, borderColor: theme.line2, borderWidth: 1 }]}><Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>{impOpen ? 'Fermer' : 'Importer…'}</Text></Pressable>
-      </View>
-      {impOpen && (
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <TextInput value={importText} onChangeText={setImportText} placeholder="Coller une sauvegarde" placeholderTextColor={theme.muted} style={[styles.input, { flex: 1, minHeight: 40, color: theme.text, borderColor: theme.line2, backgroundColor: theme.deep }]} />
-          <Pressable onPress={doImport} disabled={!importText} style={[styles.btnS, { paddingHorizontal: 14, backgroundColor: theme.accent, opacity: importText ? 1 : 0.5 }]}><Text style={{ color: theme.onAccent, fontWeight: '800', fontSize: 13 }}>OK</Text></Pressable>
-        </View>
-      )}
       <Text style={{ color: isPersistent() ? theme.ok : theme.accent, fontSize: 11 }}>{isPersistent() ? '✓ Sauvegarde automatique active' : '⚠ Sauvegarde en mémoire seulement'}</Text>
       {link('🩺 Vérifier ma table', 'Chaque fonction essayée sur la table : ✓ ou ✗', '#F87171', () => setCheckOpen(true))}
       {link('Débogage', 'Journal, diagnostic de la table, envoyer le rapport', theme.line2, () => setDbgOpen(true))}
-      <Pressable onPress={onDisconnect} style={[styles.btnS, { borderColor: theme.line2, borderWidth: 1 }]}><Text style={{ color: theme.text, fontWeight: '700', fontSize: 13 }}>Se déconnecter de la table</Text></Pressable>
       <NetworkSetupScreen client={client} theme={theme} visible={netOpen} onClose={() => setNetOpen(false)} />
       <SessionsScreen client={client} theme={theme} visible={sessOpen} onClose={() => setSessOpen(false)} />
       <DebugScreen client={client} theme={theme} visible={dbgOpen} onClose={() => setDbgOpen(false)} />
@@ -121,7 +104,6 @@ export function ConnectionScreen({ client, theme, onDisconnect, compact }: { cli
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: theme.bg }} contentContainerStyle={styles.body}>
-      <DemoModelPicker client={client} theme={theme} />
 
       {status === 'perdu' && (
         <View style={[styles.banner, { backgroundColor: '#2A1414', borderColor: '#7F1D1D' }]}>
@@ -167,24 +149,6 @@ export function ConnectionScreen({ client, theme, onDisconnect, compact }: { cli
         <Text style={{ color: isPersistent() ? theme.ok : theme.accent, fontSize: 12 }}>
           {isPersistent() ? '✓ Sauvegarde automatique active' : '⚠ Sauvegarde en mémoire seulement : recompile l’appli une fois (eas build) pour l’activer.'}
         </Text>
-        <Pressable onPress={() => setShare(true)} style={[styles.btn, { borderColor: theme.accent, borderWidth: 1.5 }]}>
-          <Text style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>🤝 Partager tout avec un ami (QR animé, fichier)</Text>
-        </Pressable>
-        <ShareSheet theme={theme} visible={share} onClose={() => setShare(false)} client={client} />
-        <Pressable onPress={doExport} style={[styles.btn, { backgroundColor: theme.accent }]}>
-          <Text style={{ color: theme.onAccent, fontWeight: '800', fontSize: 14 }}>Exporter (envoyer à soi-même)</Text>
-        </Pressable>
-        <TextInput
-          value={importText}
-          onChangeText={setImportText}
-          placeholder="Coller ici une sauvegarde pour l’importer"
-          placeholderTextColor={theme.muted}
-          multiline
-          style={[styles.input, { color: theme.text, borderColor: theme.line2, backgroundColor: theme.deep }]}
-        />
-        <Pressable onPress={doImport} disabled={!importText} style={[styles.btn, { borderColor: theme.line2, borderWidth: 1, opacity: importText ? 1 : 0.5 }]}>
-          <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14 }}>Importer</Text>
-        </Pressable>
       </View>
 
       <View style={[styles.card, { backgroundColor: theme.deep, borderColor: theme.line2, borderStyle: 'dashed' }]}>
@@ -193,11 +157,6 @@ export function ConnectionScreen({ client, theme, onDisconnect, compact }: { cli
           Le Wi-Fi intégré de la XR16 est faible. Un petit routeur près de la scène, câblé à la table, rend la liaison bien plus stable, surtout à deux téléphones.
         </Text>
       </View>
-
-      <Pressable onPress={() => setSessOpen(true)} style={[styles.card, { backgroundColor: theme.panel, borderColor: '#34D399', gap: 2 }]}>
-        <Text style={{ color: theme.text, fontWeight: '800', fontSize: 15 }}>Mes soirées et sauvegardes ›</Text>
-        <Text style={{ color: theme.muted, fontSize: 12 }}>Enregistrer la soirée, en démarrer une nouvelle, reprendre, sauvegardes automatiques, copie dans la table.</Text>
-      </Pressable>
 
       <Pressable onPress={() => setCheckOpen(true)} style={[styles.card, { backgroundColor: theme.panel, borderColor: '#F87171', gap: 2 }]}>
         <Text style={{ color: theme.text, fontWeight: '800', fontSize: 15 }}>🩺 Vérifier ma table ›</Text>
@@ -211,9 +170,6 @@ export function ConnectionScreen({ client, theme, onDisconnect, compact }: { cli
       <DebugScreen client={client} theme={theme} visible={dbgOpen} onClose={() => setDbgOpen(false)} />
       <TableCheckSheet client={client} theme={theme} visible={checkOpen} onClose={() => setCheckOpen(false)} />
 
-      <Pressable onPress={onDisconnect} style={[styles.btn, { borderColor: theme.line2, borderWidth: 1 }]}>
-        <Text style={{ color: theme.text, fontWeight: '700', fontSize: 14 }}>Se déconnecter de la table</Text>
-      </Pressable>
     </ScrollView>
   );
 }

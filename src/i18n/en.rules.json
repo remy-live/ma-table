@@ -250,5 +250,17 @@
 [
 "^(\\d+) morceaux?$",
 "$1 songs"
+],
+[
+"^Voir\\ les\\ ([\\s\\S]+?)\\ designs$",
+"See all $1 designs"
+],
+[
+"^＋\\ ([\\s\\S]+?)\\ voies?\\ de\\ la\\ table\\ à\\ remettre$",
+"＋ $1 mixer channels to bring back"
+],
+[
+"^💾\\ Garder\\ ·\\ ([\\s\\S]+?)\\ changés?$",
+"💾 Keep · $1 changed"
 ]
 ]
