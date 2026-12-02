@@ -56,6 +56,7 @@ import { useWindowDimensions } from 'react-native';
 import { XAirClient } from './src/xair/XAirClient';
 import * as dbg from './src/debug/log';
 import { APP_VERSION } from './src/debug/diagnostic';
+import { dateLocale } from './src/i18n';
 
 
 export default function App() {
@@ -223,7 +224,7 @@ export default function App() {
               // une préparation faite chez soi attend d'être envoyée ?
               if (c.hostAddress !== 'demo') setTimeout(() => loadPrepared().then((p) => {
                 if (!p || (p.sent && p.sent > p.savedAt)) return;
-                Alert.alert('Ta préparation', `${/reçu/i.test(p.snap.name) ? 'Tu as reçu des réglages d’un ami' : 'Tu as préparé ta soirée chez toi'} (${new Date(p.savedAt).toLocaleDateString('fr-FR')}). L’envoyer à la table ? Les gains et le 48 V ne changent pas.`, [
+                Alert.alert('Ta préparation', `${/reçu/i.test(p.snap.name) ? 'Tu as reçu des réglages d’un ami' : 'Tu as préparé ta soirée chez toi'} (${new Date(p.savedAt).toLocaleDateString(dateLocale())}). L’envoyer à la table ? Les gains et le 48 V ne changent pas.`, [
                   { text: 'Plus tard', style: 'cancel' },
                   { text: 'Envoyer', onPress: () => { safetyBackup(c, 'avant préparation').catch(() => {}).finally(() => { sendPrepared(c, p); markSent(); }); } },
                 ]);
