@@ -10,6 +10,7 @@ import { SNAP_LOAD, SNAP_SAVE, snapNamePath, SNAP_COUNT } from '../xair/addresse
 import { capture, restore, Snapshot } from '../xair/snapshot';
 import { XAirClient } from '../xair/XAirClient';
 import { load, save } from './persist';
+import { dateLocale } from '../i18n/locale';
 
 export interface Session {
   id: string;
@@ -33,8 +34,8 @@ export const AUTO_EVERY_MS = 10 * 60 * 1000;
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 export function defaultName(d = new Date()): string {
-  const j = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const j = d.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  const h = d.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' });
   return `Soirée du ${j} · ${h}`;
 }
 

@@ -21,6 +21,7 @@ import { XAirClient } from '../xair/XAirClient';
 import { ChangesSheet } from './ChangesSheet';
 import { LarsenSheet } from './LarsenSheet';
 import { LR_TARGET, MAX_TRIM, trimFor } from '../xair/venueTrim';
+import { dateLocale } from '../i18n/locale';
 
 const TUTTI_S = 20;
 
@@ -147,7 +148,7 @@ export function VenueQuick({ client, theme, visible, onClose }: { client: XAirCl
                   <Pressable key={v.name} onPress={() => setFrom(v.name)} style={[styles.row, { borderColor: from === v.name ? theme.accent : theme.line }]}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ color: theme.text, fontWeight: '800' }}>{v.name}</Text>
-                      <Text style={{ color: theme.muted, fontSize: 11 }}>balance du {new Date(v.at).toLocaleDateString('fr-FR')}</Text>
+                      <Text style={{ color: theme.muted, fontSize: 11 }}>balance du {new Date(v.at).toLocaleDateString(dateLocale())}</Text>
                     </View>
                     {from === v.name && <Text style={{ color: theme.accent, fontWeight: '900' }}>✓</Text>}
                   </Pressable>

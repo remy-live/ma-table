@@ -1,5 +1,1329 @@
 [
 [
+"^([\\s\\S]+?)\\ ·\\ (\\d+)\\ él\\.$",
+"$1 · $2 pcs"
+],
+[
+"^La\\ table\\ a\\ ([\\s\\S]*?)\\ effets\\ \\(réverbe,\\ écho…\\)\\.\\ Une\\ voie\\ envoie\\ un\\ peu\\ de\\ son\\ vers\\ un\\ effet\\ ;\\ l’effet\\ revient\\ ensuite\\ dans\\ la\\ façade\\ et\\ dans\\ les\\ retours\\.\\ Plus\\ d’envoi\\ =\\ plus\\ d’effet\\ sur\\ cette\\ voie\\.$",
+"The mixer has $1 effects (reverb, echo…). A channel sends a little sound to an effect; the effect then comes back into the mains and the monitors. More send = more effect on that channel."
+],
+[
+"^Chaque\\ AUX\\ est\\ un\\ mélange\\ à\\ part,\\ pour\\ un\\ musicien\\.\\ AUX\\ 1\\ =\\ «\\ ([\\s\\S]*?)\\ »\\ :\\ ce\\ qui\\ sort\\ dans\\ son\\ enceinte\\ ou\\ son\\ casque\\.\\ Chaque\\ voie\\ y\\ envoie\\ plus\\ ou\\ moins\\ de\\ son,\\ sans\\ changer\\ la\\ façade\\.$",
+"Each AUX is a separate mix, for one musician. AUX 1 = “$1”: what comes out of their speaker or headphones. Each channel sends more or less sound to it, without changing the mains."
+],
+[
+"^Le\\ gain\\ règle\\ la\\ force\\ du\\ signal\\ à\\ l’entrée\\ d’une\\ prise\\ \\(prise\\ ([\\s\\S]*?),\\ ([\\s\\S]*?)\\)\\.\\ Il\\ vaut\\ pour\\ tout\\ :\\ la\\ façade\\ ET\\ tous\\ les\\ retours\\.\\ On\\ le\\ règle\\ une\\ fois,\\ au\\ début\\.$",
+"Gain sets the signal strength at an input (input $1, $2). It applies to everything: the mains AND all monitors. You set it once, at the start."
+],
+[
+"^L’état\\ ACTUEL\\ de\\ la\\ table\\ est\\ enregistré\\ dans\\ son\\ emplacement\\ n°([\\s\\S]*?)\\ sous\\ «\\ ([\\s\\S]*?)\\ »\\.\\ Même\\ sans\\ téléphone,\\ l’appli\\ X\\ AIR\\ officielle\\ pourra\\ le\\ rappeler\\.$",
+"The mixer’s CURRENT state is saved in its slot no. $1 as “$2”. Even without a phone, the official X AIR app can recall it."
+],
+[
+"^1\\ s\\ :\\ ([\\s\\S]*?)\\ images\\ sur\\ ~([\\s\\S]*?)\\ ·\\ paquets\\ en\\ erreur\\ ([\\s\\S]*?)\\ ·\\ requêtes\\ en\\ erreur\\ ([\\s\\S]*?)\\ ·\\ paquets\\ vides\\ ([\\s\\S]*?)\\ ·\\ reçues\\ ([\\s\\S]*?)\\ ·\\ bancals\\ ([\\s\\S]*?)\\ ·\\ envois\\ ratés\\ ([\\s\\S]*?)\\ ·\\ dernière\\ erreur\\ ([\\s\\S]*?)$",
+"1 s: $1 frames of ~$2 · packets in error $3 · requests in error $4 · empty packets $5 · received $6 · faulty $7 · failed sends $8 · last error $9"
+],
+[
+"^Seul\\ MAIN\\ ([\\s\\S]*?)\\ est\\ branché\\ :\\ les\\ sons\\ placés\\ de\\ l’autre\\ côté\\ seraient\\ perdus\\.\\ Passer\\ la\\ table\\ en\\ «\\ 1\\ enceinte\\ »\\ \\(tout\\ au\\ centre\\)\\ \\?$",
+"Only MAIN $1 is plugged in: sounds placed on the other side would be lost. Switch the mixer to “1 speaker” (everything centred)?"
+],
+[
+"^Un\\ groupe\\ \\(DCA\\)\\ monte\\ ou\\ baisse\\ plusieurs\\ voies\\ d’un\\ coup,\\ en\\ gardant\\ leur\\ équilibre\\ :\\ «\\ ([\\s\\S]*?)\\ »\\ en\\ est\\ un\\.\\ Il\\ agit\\ sur\\ la\\ façade\\.$",
+"A group (DCA) raises or lowers several channels at once, keeping their balance: “$1” is one. It acts on the mains."
+],
+[
+"^([\\s\\S]*?)\\ se\\ prend\\ souvent\\ avec\\ un\\ micro\\ statique,\\ qui\\ a\\ besoin\\ d’une\\ alimentation\\ \\(48\\ V\\ ·\\ phantom\\)\\.\\ L’allumer\\ sur\\ la\\ prise\\ ([\\s\\S]*?)\\ \\?$",
+"$1 is often miked with a condenser mic, which needs power (48 V · phantom). Turn it on for input $2?"
+],
+[
+"^Force\\ du\\ micro\\ \\(gain\\)\\ montée\\ de\\ ([\\s\\S]*?)\\ dB\\ :\\ le\\ test\\ était\\ peut-être\\ trop\\ doux\\.\\ Refais-le\\ en\\ jouant\\ fort,\\ comme\\ au\\ concert\\.$",
+"Mic strength (gain) raised by $1 dB: the test was maybe too soft. Redo it playing loud, like at the gig."
+],
+[
+"^Monte\\ «\\ ([\\s\\S]*?)\\ »\\ dans\\ «\\ ([\\s\\S]*?)\\ »\\ :\\ c’est\\ ce\\ que\\ tu\\ ferais\\ si\\ ce\\ musicien\\ dit\\ «\\ je\\ ne\\ m’entends\\ pas\\ »\\.\\ La\\ façade\\ ne\\ bouge\\ pas\\.$",
+"Raise “$1” in “$2”: that’s what you’d do if this musician says “I can’t hear myself”. The mains don’t move."
+],
+[
+"^Enregistrement\\ ([\\s\\S]*?)\\ voies\\ ([\\s\\S]*?)\\ bits\\ ([\\s\\S]*?)\\ Hz\\ ·\\ ([\\s\\S]*?)\\ s\\ ·\\ ([\\s\\S]*?)\\ images\\ sur\\ ([\\s\\S]*?)\\ attendues\\ \\(([\\s\\S]*?)\\ %\\ manquant\\)\\ ·\\ lectures\\ courtes\\ ([\\s\\S]*?)\\ ·\\ erreurs\\ ([\\s\\S]*?)\\ ·\\ par\\ ([\\s\\S]*?)$",
+"Recording $1 channels $2 bits $3 Hz · $4 s · $5 frames of $6 expected ($7 % missing) · short reads $8 · errors $9 · by $10"
+],
+[
+"^s’ouvre\\ juste\\ avant\\ chaque\\ frappe,\\ se\\ referme\\ en\\ douceur\\ ·\\ seuil\\ trouvé\\ à\\ ([\\s\\S]*?)\\ dB,\\ entre\\ les\\ frappes\\ et\\ la\\ repisse$",
+"opens just before each hit, closes gently · threshold found at $1 dB, between the hits and the bleed"
+],
+[
+"^Chaque\\ rond\\ est\\ une\\ prise\\ à\\ l’arrière\\ de\\ la\\ table\\ :\\ un\\ micro\\ ou\\ un\\ instrument\\ par\\ prise\\.\\ Chez\\ toi\\ :\\ ([\\s\\S]*?)\\.$",
+"Each circle is an input on the back of the mixer: one mic or instrument per input. Yours: $1."
+],
+[
+"^Glisse\\ ([\\s\\S]*?)\\ sur\\ la\\ scène,\\ à\\ sa\\ place\\ \\(dans\\ un\\ cadre,\\ il\\ y\\ entre\\)\\.\\ Un\\ simple\\ appui\\ le\\ pose\\ au\\ milieu\\.$",
+"Drag $1 onto the stage, to its place (into a frame, it joins it). A simple tap puts it in the middle."
+],
+[
+"^Limité\\ à\\ \\+([\\s\\S]*?)\\ dB\\ pour\\ ([\\s\\S]*?)\\ :\\ rapproche\\ le\\ micro\\ ou\\ joue\\ plus\\ fort,\\ ou\\ monte\\ à\\ la\\ main\\ si\\ c’est\\ voulu\\.$",
+"Limited to +$1 dB for $2: bring the mic closer or play louder, or raise it by hand if that’s intended."
+],
+[
+"^Pas\\ assez\\ de\\ sorties\\ AUX\\ :\\ ([\\s\\S]*?)\\ n’a\\ pas\\ de\\ retour\\ \\(la\\ ([\\s\\S]*?)\\ en\\ a\\ ([\\s\\S]*?)\\)\\.\\ Partagez\\ une\\ enceinte\\ de\\ retour\\.$",
+"Not enough AUX outputs: $1 has no monitor (the $2 has $3). Share a monitor speaker."
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ est\\ un\\ micro\\ mais\\ tombe\\ sur\\ la\\ prise\\ ([\\s\\S]*?),\\ sans\\ préampli\\ :\\ prévois\\ un\\ préampli\\ ou\\ une\\ DI\\.$",
+"“$1” is a mic but lands on input $2, without a preamp: plan a preamp or a DI."
+],
+[
+"^([\\s\\S]*?)\nRien\\ n’est\\ effacé\\ :\\ tu\\ pourras\\ le\\ remettre\\ depuis\\ la\\ corbeille\\ de\\ tes\\ enregistrements\\.$",
+"$1\nNothing is erased: you can bring it back from your recordings’ bin."
+],
+[
+"^Faite\\ sur\\ une\\ ([\\s\\S]*?)\\ :\\ si\\ ta\\ table\\ est\\ différente,\\ ce\\ qui\\ n’existe\\ pas\\ chez\\ toi\\ est\\ ignoré\\.$",
+"Made on a $1: if your mixer is different, what doesn’t exist on yours is ignored."
+],
+[
+"^Toute\\ la\\ table\\ reprend\\ les\\ réglages\\ du\\ ([\\s\\S]*?)\\.\\ La\\ soirée\\ en\\ cours\\ est\\ d’abord\\ enregistrée\\.$",
+"The whole mixer takes the settings from $1. The current session is saved first."
+],
+[
+"^([\\s\\S]*?)\nLes\\ fichiers\\ seront\\ effacés\\ de\\ la\\ tablette\\.\\ On\\ ne\\ pourra\\ plus\\ revenir\\ en\\ arrière\\.$",
+"$1\nThe files will be erased from the tablet. There’s no going back."
+],
+[
+"^([\\s\\S]*?)\\ enregistrement([\\s\\S]*?)\\ dans\\ la\\ corbeille\\.\\ Rien\\ n’est\\ effacé\\ tant\\ que\\ tu\\ ne\\ la\\ vides\\ pas\\.$",
+"$1 recording$2 in the bin. Nothing is erased until you empty it."
+],
+[
+"^Lecture\\ directe\\ :\\ ([\\s\\S]*?)([\\s\\S]*?)\\ ·\\ ([\\s\\S]*?)\\ voies\\ ·\\ ([\\s\\S]*?)\\ octets\\ \\(([\\s\\S]*?)\\ bits\\)\\ ·\\ ([\\s\\S]*?)\\ Hz\\ ·\\ interface\\ ([\\s\\S]*?)\\/([\\s\\S]*?)\\ point\\ ([\\s\\S]*?)\\ paquet\\ ([\\s\\S]*?)$",
+"Direct read: $1$2 · $3 channels · $4 bytes ($5 bits) · $6 Hz · interface $7/$8 endpoint $9 packet $10"
+],
+[
+"^Rien\\ n’écoute\\ la\\ prise\\ ([\\s\\S]*?)\\.\\ Donne-lui\\ une\\ voie\\ depuis\\ la\\ Table\\ \\(Changer\\ l’entrée\\)\\.$",
+"Nothing listens to input $1. Give it a channel from the Mixer (Change the input)."
+],
+[
+"^([\\s\\S]*?)\\ éléments\\ repris\\ \\(soirées,\\ scène,\\ réglages\\)\\.\\ Rouvre\\ les\\ écrans\\ pour\\ les\\ voir\\.$",
+"$1 items restored (sessions, stage, settings). Reopen the screens to see them."
+],
+[
+"^Pas\\ de\\ réponse\\ de\\ ([\\s\\S]*?)\\.\\ Vérifie\\ que\\ le\\ téléphone\\ est\\ sur\\ le\\ Wi-Fi\\ de\\ la\\ table\\.$",
+"No answer from $1. Check that the phone is on the mixer’s Wi-Fi."
+],
+[
+"^Entrée\\ Android\\ :\\ ([\\s\\S]*?)\\ «\\ ([\\s\\S]*?)\\ »\\ id\\ ([\\s\\S]*?)\\ ·\\ voies\\ ([\\s\\S]*?)\\ ·\\ masques\\ ([\\s\\S]*?)\\ ·\\ fréquences\\ ([\\s\\S]*?)\\ ·\\ encodages\\ ([\\s\\S]*?)$",
+"Android input: $1 “$2” id $3 · channels $4 · masks $5 · rates $6 · encodings $7"
+],
+[
+"^([\\s\\S]*?)\\ fonction([\\s\\S]*?)\\ marche([\\s\\S]*?),\\ ([\\s\\S]*?)\\ ne\\ marche([\\s\\S]*?)\\ pas\\ :\\ envoie\\ le\\ rapport\\ pour\\ qu’on\\ corrige\\.$",
+"$1 function$2 OK, $4 not working: send the report so we can fix it."
+],
+[
+"^AUX\\ ([\\s\\S]*?)\\ \\(gauche\\)\\ et\\ AUX\\ ([\\s\\S]*?)\\ \\(droite\\)\\ →\\ émetteur\\ intra\\ stéréo\\ ou\\ ampli\\ casque$",
+"AUX $1 (left) and AUX $2 (right) → stereo in-ear transmitter or headphone amp"
+],
+[
+"^([\\s\\S]*?)\\ réglages\\ repris\\.\\ Fais\\ une\\ balance\\ express\\ pour\\ ajuster\\ à\\ la\\ salle\\.$",
+"$1 settings restored. Do an express soundcheck to adjust to the room."
+],
+[
+"^([\\s\\S]*?)\\ \\(([\\s\\S]*?)\\)\\.\\ L’envoyer\\ à\\ la\\ table\\ \\?\\ Les\\ gains\\ et\\ le\\ 48\\ V\\ ne\\ changent\\ pas\\.$",
+"$1 ($2). Send it to the mixer? Gains and 48 V don’t change."
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ chargé\\ :\\ les\\ 4\\ effets\\ ✓\\ \\(sauvegarde\\ de\\ secours\\ faite\\ avant\\)$",
+"“$1” loaded: the 4 effects ✓ (safety backup made first)"
+],
+[
+"^Ton\\ retour,\\ sans\\ rien\\ installer\\ \\(même\\ Wi-Fi\\ que\\ la\\ tablette\\)\\ :\\ ([\\s\\S]*?)$",
+"Your monitor, nothing to install (same Wi-Fi as the tablet): $1"
+],
+[
+"^Rien\\ n’écoute\\ la\\ prise\\ ([\\s\\S]*?)\\ :\\ donne-lui\\ une\\ voie\\ \\(Changer\\ l’entrée\\)$",
+"Nothing listens to input $1: give it a channel (Change the input)"
+],
+[
+"^AUX\\ ([\\s\\S]*?)\\ →\\ émetteur\\ intra\\ ou\\ ampli\\ casque\\ \\(jamais\\ un\\ casque\\ direct\\)$",
+"AUX $1 → in-ear transmitter or headphone amp (never headphones directly)"
+],
+[
+"^Ton\\ retour\\ sur\\ la\\ table\\ :\\ ([\\s\\S]*?)\nOu\\ dans\\ Ma\\ table\\ ›\\ Rejoindre\\ :\\ ([\\s\\S]*?)\\ ·\\ ([\\s\\S]*?)$",
+"Your monitor on the mixer: $1\nOr in Ma table › Join: $2 · $3"
+],
+[
+"^Mix\\ automatique\\ sur\\ ([\\s\\S]*?)\\ piste([\\s\\S]*?)\\ ·\\ écoute,\\ puis\\ retouche\\ avec\\ −\\ \\/\\ \\+$",
+"Automatic mix on $1 track$2 · listen, then touch up with − / +"
+],
+[
+"^Cette\\ table\\ ne\\ jumelle\\ pas\\ les\\ retours\\ :\\ intras\\ de\\ ([\\s\\S]*?)\\ en\\ mono\\.$",
+"This mixer doesn’t link monitors: $1’s in-ears in mono."
+],
+[
+"^Rien\\ pour\\ «\\ ([\\s\\S]*?)\\ »\\.\\ Essaie\\ un\\ autre\\ mot\\ :\\ voix,\\ guitare,\\ kick…$",
+"Nothing for “$1”. Try another word: vocals, guitar, kick…"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ sur\\ ([\\s\\S]*?)\\.\\ C’est\\ un\\ point\\ de\\ départ\\ :\\ ajuste\\ à\\ l’oreille\\.$",
+"“$1” on $2. It’s a starting point: adjust by ear."
+],
+[
+"^Pas\\ assez\\ de\\ sorties\\ pour\\ la\\ stéréo\\ de\\ ([\\s\\S]*?)\\ :\\ intras\\ en\\ mono\\.$",
+"Not enough outputs for $1’s stereo: in-ears in mono."
+],
+[
+"^resserre\\ les\\ écarts\\ :\\ les\\ crêtes\\ baissent\\ d’environ\\ ([\\s\\S]*?)\\ dB([\\s\\S]*?)$",
+"tightens the range: peaks drop by about $1 dB$2"
+],
+[
+"^Lecture\\ directe\\ impossible\\ :\\ ([\\s\\S]*?)\\.\\ Envoie-moi\\ le\\ rapport\\.$",
+"Direct read impossible: $1. Send me the report."
+],
+[
+"^AUX\\ ([\\s\\S]*?)\\ →\\ enceinte\\ de\\ retour\\ devant\\ ([\\s\\S]*?)\\ \\(câble\\ XLR\\ ou\\ jack\\)$",
+"AUX $1 → monitor speaker in front of $2 (XLR or jack cable)"
+],
+[
+"^Attention,\\ le\\ son\\ arrive\\ sur\\ la\\ prise\\ ([\\s\\S]*?),\\ pas\\ sur\\ la\\ ([\\s\\S]*?)\\.$",
+"Careful: the sound arrives on input $1, not on $2."
+],
+[
+"^seul\\ ([\\s\\S]*?)\\ est\\ ouvert\\ ·\\ touche\\ pour\\ reprendre\\ la\\ musique$",
+"only $1 is open · tap to bring the music back"
+],
+[
+"^Réglages\\ de\\ ([\\s\\S]*?)\\ :\\ instrument,\\ nettoyage,\\ gauche-droite$",
+"$1 settings: instrument, cleanup, left-right"
+],
+[
+"^([\\s\\S]*?)\\ déplacée\\ \\(l’ordre\\ à\\ l’écran,\\ pas\\ les\\ branchements\\)$",
+"$1 moved (the order on screen, not the wiring)"
+],
+[
+"^Verrouillé\\ sur\\ le\\ retour\\ ([\\s\\S]*?)\\.\\ Appui\\ long\\ pour\\ quitter\\.$",
+"Locked on monitor $1. Long press to leave."
+],
+[
+"^Ce\\ retour\\ est\\ branché\\ sur\\ AUX\\ ([\\s\\S]*?)\\ \\(«\\ ([\\s\\S]*?)\\ »\\ sur\\ la\\ table\\)\\.$",
+"This monitor is plugged into AUX $1 (“$2” on the mixer)."
+],
+[
+"^la\\ table\\ répond\\ \\(([\\s\\S]*?)\\)\\ :\\ le\\ choix\\ 12\\/18\\/24\\ dB\\ s’affiche$",
+"the mixer answers ($1): the 12/18/24 dB choice is shown"
+],
+[
+"^Façade\\ très\\ forte\\ \\(([\\s\\S]*?)\\ dB\\)\\ :\\ baisser\\ le\\ master\\ de\\ ([\\s\\S]*?)\\ dB$",
+"Mains very loud ($1 dB): lower the master by $2 dB"
+],
+[
+"^Balance\\ du\\ ([\\s\\S]*?)\\.\\ Toute\\ la\\ table\\ reprend\\ ces\\ réglages\\.$",
+"Soundcheck from $1. The whole mixer takes these settings."
+],
+[
+"^✓\\ Plus\\ plein\\ avec\\ l’inverse\\ \\(\\+([\\s\\S]*?)\\ dB\\)\\ :\\ je\\ le\\ garde\\.$",
+"✓ Fuller with it inverted (+$1 dB): I’m keeping it."
+],
+[
+"^2\\ ·\\ …ET\\ JE\\ LES\\ DONNE\\ À\\ ([\\s\\S]*?)\\ VOIES,\\ DANS\\ LE\\ MÊME\\ ORDRE$",
+"2 · …AND GIVE THEM TO $1 CHANNELS, IN THE SAME ORDER"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ remplace\\ tout\\ le\\ réglage\\ actuel\\ de\\ la\\ table\\.$",
+"“$1” replaces all the mixer’s current settings."
+],
+[
+"^Il\\ est\\ branché\\ sur\\ la\\ prise\\ ([\\s\\S]*?)\\ \\(voie\\ ([\\s\\S]*?)\\ de\\ la\\ table\\)\\.$",
+"It’s plugged into input $1 (mixer channel $2)."
+],
+[
+"^Passage\\ coupé\\ \\(([\\s\\S]*?)\\)\\ ·\\ la\\ suite\\ se\\ recolle\\ sans\\ clic$",
+"Section cut ($1) · the rest is joined without a click"
+],
+[
+"^Tu\\ prendras\\ le\\ retour\\ ([\\s\\S]*?)\\ \\(AUX\\ ([\\s\\S]*?)\\),\\ renommé\\ «\\ ([\\s\\S]*?)\\ »\\.$",
+"You’ll take monitor $1 (AUX $2), renamed “$3”."
+],
+[
+"^Libérer\\ aussi\\ la\\ voie\\ ([\\s\\S]*?)\\ \\(nom\\ effacé,\\ coupée\\)$",
+"Also free channel $1 (name erased, muted)"
+],
+[
+"^Branché\\ à\\ l’arrière\\ de\\ la\\ table,\\ prise\\ n°([\\s\\S]*?)\\.$",
+"Plugged into the back of the mixer, input no. $1."
+],
+[
+"^Le\\ son\\ arrive\\ sur\\ la\\ prise\\ ([\\s\\S]*?),\\ la\\ voie\\ «\\ ([\\s\\S]*?)\\ »\\.$",
+"The sound arrives on input $1, channel “$2”."
+],
+[
+"^Étude\\ des\\ pistes\\ \\(spectre,\\ dynamique\\)…\\ ([\\s\\S]*?)\\ \\/\\ ([\\s\\S]*?)$",
+"Studying the tracks (spectrum, dynamics)… $1 / $2"
+],
+[
+"^Les\\ faders\\ règlent\\ ce\\ qu’entend\\ ([\\s\\S]*?)\\.\\ Changer\\.$",
+"The faders set what $1 hears. Change."
+],
+[
+"^ENTRÉES\\ 1-([\\s\\S]*?)\\ ·\\ SORTIES\\ :\\ les\\ ([\\s\\S]*?)\\ retours\\ \\(AUX\\)$",
+"INPUTS 1-$1 · OUTPUTS: the $2 monitors (AUX)"
+],
+[
+"^([\\s\\S]*?)\\ réglage([\\s\\S]*?)\\ de\\ ([\\s\\S]*?)\\ vont\\ reprendre\\ leur\\ valeur\\.$",
+"$1 setting$2 of $3 will go back to their value."
+],
+[
+"^([\\s\\S]*?)\\ réglage([\\s\\S]*?)\\ vont\\ reprendre\\ leur\\ valeur\\ de\\ ([\\s\\S]*?)\\.$",
+"$1 setting$2 will go back to their value from $3."
+],
+[
+"^Passer\\ en\\ mode\\ «\\ Mon\\ retour\\ »\\ \\(([\\s\\S]*?),\\ AUX\\ ([\\s\\S]*?)\\)\\ \\?$",
+"Switch to “My monitor” mode ($1, AUX $2)?"
+],
+[
+"^avant\\ de\\ copier\\ des\\ réglages\\ sur\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"before copying settings to $1 channel$2"
+],
+[
+"^✓\\ C’est\\ bien\\ la\\ prise\\ ([\\s\\S]*?)\\ :\\ tout\\ est\\ bon\\.$",
+"✓ It is input $1: all good."
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ est\\ ajouté\\ à\\ tes\\ enregistrements\\.$",
+"“$1” is added to your recordings."
+],
+[
+"^Impossible\\ de\\ mettre\\ à\\ la\\ corbeille\\ :\\ ([\\s\\S]*?)$",
+"Can’t move to the bin: $1"
+],
+[
+"^·\\ écart\\ mesuré\\ crêtes\\ \\/\\ moyenne\\ :\\ ([\\s\\S]*?)\\ dB$",
+"· measured peak / average range: $1 dB"
+],
+[
+"^Recherche\\ par\\ diffusion\\ :\\ ([\\s\\S]*?)\\ table\\(s\\)\\ ([\\s\\S]*?)$",
+"Broadcast search: $1 mixer(s) $2"
+],
+[
+"^Test\\ USB\\ :\\ ([\\s\\S]*?)\\ voies\\ à\\ ([\\s\\S]*?)\\ Hz,\\ ([\\s\\S]*?)\\ %\\ manquant$",
+"USB test: $1 channels at $2 Hz, $3 % missing"
+],
+[
+"^AUX\\ ([\\s\\S]*?)\\ →\\ une\\ enceinte\\ de\\ retour\\ entre\\ ([\\s\\S]*?)$",
+"AUX $1 → one monitor speaker between $2"
+],
+[
+"^Je\\ regarde\\ tes\\ enregistrements…\\ ([\\s\\S]*?)\\ \\/\\ ([\\s\\S]*?)$",
+"Looking at your recordings… $1 / $2"
+],
+[
+"^Protège-oreilles\\ actif\\ :\\ limite\\ ([\\s\\S]*?)\\ dB$",
+"Ear protection on: limit $1 dB"
+],
+[
+"^Toucher\\ pour\\ écouter\\ ([\\s\\S]*?)\\ à\\ cet\\ endroit$",
+"Tap to listen to $1 at this point"
+],
+[
+"^Prises\\ non\\ vérifiées\\ \\(([\\s\\S]*?)\\)\\ ·\\ réessayer$",
+"Inputs not checked ($1) · try again"
+],
+[
+"^Ma\\ table\\ ·\\ test\\ enregistrement\\ USB\n([\\s\\S]*?)$",
+"Ma table · USB recording test\n$1"
+],
+[
+"^✓\\ Le\\ son\\ arrive\\ :\\ ([\\s\\S]*?)\\ voies\\ ·\\ ([\\s\\S]*?)\\ bits\\ ·\\ ([\\s\\S]*?)$",
+"✓ Sound arrives: $1 channels · $2 bits · $3"
+],
+[
+"^Volume\\ pour\\ le\\ public\\ \\(fader\\)\\ :\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"Volume for the audience (fader): $1 → $2"
+],
+[
+"^Protège-oreilles\\ sur\\ les\\ casques\\ \\(([\\s\\S]*?)\\)$",
+"Ear protection on headphones ($1)"
+],
+[
+"^Pour\\ «\\ ([\\s\\S]*?)\\ »,\\ voici\\ les\\ préréglages\\ ([\\s\\S]*?)\\.$",
+"For “$1”, here are the $2 presets."
+],
+[
+"^·\\ ([\\s\\S]*?)\\ réglage([\\s\\S]*?)\\ depuis\\ l’enregistrement$",
+"· $1 setting$2 since saving"
+],
+[
+"^⚠\\ ([\\s\\S]*?)\\ petites\\ erreurs\\ USB\\ \\(câble\\ \\?\\)\\.$",
+"⚠ $1 small USB errors (cable?)."
+],
+[
+"^([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ de\\ la\\ table\\ ajoutée([\\s\\S]*?)\\ au\\ plan$",
+"$1 mixer channel$2 added to the plot"
+],
+[
+"^Gardée\\ à\\ ([\\s\\S]*?)\\ ·\\ ([\\s\\S]*?)\\ réglage([\\s\\S]*?)\\ bougé([\\s\\S]*?)\\ depuis$",
+"Kept at $1 · $2 setting$3 moved since"
+],
+[
+"^Plus\\ de\\ prise\\ libre\\ pour\\ «\\ ([\\s\\S]*?)\\ »\\ \\(([\\s\\S]*?)\\)\\.$",
+"No free input left for “$1” ($2)."
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ est\\ dans\\ Musique\\ ›\\ Ma\\ table$",
+"“$1” is in Music › Ma table"
+],
+[
+"^Les\\ faders\\ règlent\\ ce\\ qu’entend\\ ([\\s\\S]*?)$",
+"The faders set what $1 hears"
+],
+[
+"^place\\ pour\\ la\\ voix\\ vers\\ 3\\ kHz\\ :\\ ([\\s\\S]*?)$",
+"room for the vocals around 3 kHz: $1"
+],
+[
+"^Créer\\ la\\ maquette\\ ·\\ ([\\s\\S]*?)\\ morceau([\\s\\S]*?)\\ ·\\ ([\\s\\S]*?)$",
+"Create the demo · $1 song$2 · $3"
+],
+[
+"^Emplacement\\ ([\\s\\S]*?)\\ de\\ la\\ table\\ :\\ «\\ ([\\s\\S]*?)\\ »$",
+"Mixer slot $1: “$2”"
+],
+[
+"^Retour\\ ([\\s\\S]*?)\\ de\\ la\\ table\\ nommé\\ «\\ ([\\s\\S]*?)\\ »\\.$",
+"Mixer monitor $1 named “$2”."
+],
+[
+"^⇈\\ Regrouper\\ ([\\s\\S]*?)\\ câbles\\ en\\ faisceau$",
+"⇈ Bundle $1 cables together"
+],
+[
+"^⚠\\ ([\\s\\S]*?)\\ %\\ du\\ son\\ manquant\\ \\(coupures\\)$",
+"⚠ $1 % of the sound missing (dropouts)"
+],
+[
+"^([\\s\\S]*?)\\ entend\\ comme\\ le\\ public\\ \\(−2\\ dB\\)$",
+"$1 hears like the audience (−2 dB)"
+],
+[
+"^📡\\ Liaison\\ perdue\\ avec\\ la\\ table([\\s\\S]*?)$",
+"📡 Link lost with the mixer$1"
+],
+[
+"^Invitation\\ reçue\\ :\\ retour\\ ([\\s\\S]*?)\\ sur\\ ([\\s\\S]*?)$",
+"Invitation received: monitor $1 on $2"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ est\\ revenu\\ dans\\ la\\ liste\\.$",
+"“$1” is back in the list."
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ enregistré\\ ·\\ «\\ ([\\s\\S]*?)\\ »\\ démarré$",
+"“$1” saved · “$2” started"
+],
+[
+"^Voie\\ ([\\s\\S]*?)\\ de\\ la\\ table\\ nommée\\ «\\ ([\\s\\S]*?)\\ »\\.$",
+"Mixer channel $1 named “$2”."
+],
+[
+"^([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ rangée([\\s\\S]*?)\\ d’après\\ leur\\ nom$",
+"$1 channel$2 sorted by name"
+],
+[
+"^enlève\\ le\\ grondement\\ sous\\ ([\\s\\S]*?)\\ Hz$",
+"removes the rumble below $1 Hz"
+],
+[
+"^·\\ micro\\ statique\\ :\\ ([\\s\\S]*?)\\ à\\ allumer$",
+"· condenser mic: $1 to turn on"
+],
+[
+"^effet\\ ([\\s\\S]*?)\\ ·\\ envoi\\ de\\ chaque\\ voie$",
+"effect $1 · send from each channel"
+],
+[
+"^⚠\\ sature\\ :\\ ([\\s\\S]*?)\\ ·\\ baisse\\ son\\ gain$",
+"⚠ clipping: $1 · lower its gain"
+],
+[
+"^réponse\\ en\\ ([\\s\\S]*?)\\ ms\\ ·\\ ([\\s\\S]*?)\\ %\\ perdus\\ ·$",
+"answer in $1 ms · $2 % lost ·"
+],
+[
+"^Le\\ son\\ descend\\ doucement\\ de\\ ([\\s\\S]*?)$",
+"The sound fades out from $1"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ rangé\\ dans\\ Mes\\ réglages$",
+"“$1” stored in My settings"
+],
+[
+"^([\\s\\S]*?)\\ réglages\\ envoyés\\ à\\ la\\ table$",
+"$1 settings sent to the mixer"
+],
+[
+"^✓\\ Gardée\\ à\\ ([\\s\\S]*?)\\ ·\\ rien\\ n’a\\ bougé$",
+"✓ Kept at $1 · nothing moved"
+],
+[
+"^Nouvelle\\ salle\\ \\(depuis\\ «\\ ([\\s\\S]*?)\\ »\\)$",
+"New venue (from “$1”)"
+],
+[
+"^([\\s\\S]*?)\\ écoute\\ maintenant\\ la\\ prise\\ ([\\s\\S]*?)$",
+"$1 now listens to input $2"
+],
+[
+"^Ma\\ table\\ ([\\s\\S]*?)\\ ·\\ ([\\s\\S]*?)\\ ([\\s\\S]*?)\\ \\(([\\s\\S]*?)\\)\\ ·\\ firmware\\ ([\\s\\S]*?)$",
+"Ma table $1 · $2 $3 ($4) · firmware $5"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ gardé\\ dans\\ Mes\\ effets\\.$",
+"“$1” kept in My effects."
+],
+[
+"^([\\s\\S]*?)\\ et\\ ([\\s\\S]*?)\\ ont\\ échangé\\ leur\\ place$",
+"$1 and $2 swapped places"
+],
+[
+"^Ranger\\ ce\\ réglage\\ :\\ «\\ Ma\\ ([\\s\\S]*?)\\ »$",
+"Store this setting: “My $1”"
+],
+[
+"^Remettre\\ AUX\\ ([\\s\\S]*?)\\ à\\ «\\ Retour\\ ([\\s\\S]*?)\\ »$",
+"Reset AUX $1 to “Monitor $2”"
+],
+[
+"^Effet\\ ([\\s\\S]*?)\\ dans\\ la\\ façade\\ :\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"Effect $1 in the mains: $2 → $3"
+],
+[
+"^la\\ table\\ réglée\\ \\(([\\s\\S]*?)\\ réglages([\\s\\S]*?)\\)$",
+"the mixer settings ($1 settings$2)"
+],
+[
+"^Liaison\\ avec\\ la\\ table\\ :\\ ([\\s\\S]*?)\\.([\\s\\S]*?)([\\s\\S]*?)\\.\\ ([\\s\\S]*?)$",
+"Link with the mixer: $1.$2$3. $4"
+],
+[
+"^Connexion\\ à\\ ([\\s\\S]*?)\\ impossible\\ :\\ ([\\s\\S]*?)$",
+"Can’t connect to $1: $2"
+],
+[
+"^dernière\\ réponse\\ il\\ y\\ a\\ ([\\s\\S]*?)\\ s$",
+"last answer $1 s ago"
+],
+[
+"^Préparation\\ des\\ ondes…\\ ([\\s\\S]*?)\\ \\/\\ ([\\s\\S]*?)$",
+"Preparing the waveforms… $1 / $2"
+],
+[
+"^Le\\ son\\ monte\\ doucement\\ de\\ ([\\s\\S]*?)$",
+"The sound fades in from $1"
+],
+[
+"^Supprimer\\ le\\ modèle\\ «\\ ([\\s\\S]*?)\\ »\\ \\?$",
+"Delete the template “$1”?"
+],
+[
+"^([\\s\\S]*?)\\ à\\ la\\ table\\ ·\\ ([\\s\\S]*?)\\ XLR\\ ·\\ ([\\s\\S]*?)\\ jack$",
+"$1 to the mixer · $2 XLR · $3 jack"
+],
+[
+"^🎒\\ Matériel\\ \\(([\\s\\S]*?)\\ XLR\\ ·\\ ([\\s\\S]*?)\\ jack\\)$",
+"🎒 Gear ($1 XLR · $2 jack)"
+],
+[
+"^Copier\\ ([\\s\\S]*?)\\ voies\\ sur\\ ([\\s\\S]*?)\\ autres$",
+"Copy $1 channels onto $2 others"
+],
+[
+"^Prise\\ ([\\s\\S]*?)\\ :\\ rien\\ à\\ brancher\\.$",
+"Input $1: nothing to plug in."
+],
+[
+"^Ranger\\ ·\\ ([\\s\\S]*?)\\ voie\\(s\\)\\ bougent$",
+"Sort · $1 channel(s) move"
+],
+[
+"^Rappeler\\ l’emplacement\\ ([\\s\\S]*?)\\ \\?$",
+"Recall slot $1?"
+],
+[
+"^J’essaie\\ les\\ réglages…\\ \\(([\\s\\S]*?)\\)$",
+"Trying the settings… ($1)"
+],
+[
+"^Appliquer\\ «\\ ([\\s\\S]*?)\\ »\\ sur\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"Apply “$1” to $2 channel$3"
+],
+[
+"^([\\s\\S]*?)\\ voies\\ ·\\ sans\\ traitement$",
+"$1 channels · no processing"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ :\\ protège-oreilles\\ ([\\s\\S]*?)$",
+"“$1”: ear protection $2"
+],
+[
+"^Complète\\ ·\\ environ\\ ([\\s\\S]*?)\\ min$",
+"Full · about $1 min"
+],
+[
+"^niveau\\ :\\ sur\\ ([\\s\\S]*?)\\ seulement$",
+"level: on $1 only"
+],
+[
+"^Fin\\ coupée\\ à\\ partir\\ de\\ ([\\s\\S]*?)$",
+"End cut from $1"
+],
+[
+"^La\\ proposition\\ pour\\ ta\\ ([\\s\\S]*?)$",
+"The proposal for your $1"
+],
+[
+"^,\\ ([\\s\\S]*?)\\ %\\ de\\ messages\\ perdus$",
+", $1 % of messages lost"
+],
+[
+"^Écouter\\ ([\\s\\S]*?)\\ seul\\ au\\ casque$",
+"Listen to $1 alone in the headphones"
+],
+[
+"^Balayage\\ ([\\s\\S]*?)\\ :\\ ([\\s\\S]*?)\\ table\\(s\\)\\ ([\\s\\S]*?)$",
+"Scan $1: $2 mixer(s) $3"
+],
+[
+"^Encore\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ à\\ choisir$",
+"$1 more channel$2 to choose"
+],
+[
+"^Échange\\ des\\ voies\\ ([\\s\\S]*?)\\ et\\ ([\\s\\S]*?)$",
+"Swap channels $1 and $2"
+],
+[
+"^Tout\\ ce\\ qui\\ est\\ avant\\ ([\\s\\S]*?)$",
+"Everything before $1"
+],
+[
+"^Tout\\ ce\\ qui\\ est\\ après\\ ([\\s\\S]*?)$",
+"Everything after $1"
+],
+[
+"^▾\\ ([\\s\\S]*?)\\ autre([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ \\(coupée([\\s\\S]*?)\\)$",
+"▾ $1 other$2 channel$3 (muted)"
+],
+[
+"^Ouvrir\\ ([\\s\\S]*?)\\ dans\\ le\\ studio$",
+"Open $1 in the studio"
+],
+[
+"^([\\s\\S]*?)\\ bloc([\\s\\S]*?)\\ sans\\ voie\\ retiré([\\s\\S]*?)$",
+"$1 block$2 without channel removed"
+],
+[
+"^Le\\ public\\ entend\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"The audience hears $1 channel$2"
+],
+[
+"^envoyé\\ ([\\s\\S]*?),\\ la\\ table\\ dit\\ ([\\s\\S]*?)$",
+"sent $1, the mixer says $2"
+],
+[
+"^Recette\\ «\\ ([\\s\\S]*?)\\ »\\ chargée\\.$",
+"Recipe “$1” loaded."
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ chargé\\ dans\\ FX([\\s\\S]*?)\\ ✓$",
+"“$1” loaded into FX$2 ✓"
+],
+[
+"^avant\\ de\\ charger\\ «\\ ([\\s\\S]*?)\\ »$",
+"before loading “$1”"
+],
+[
+"^Écouter\\ un\\ aperçu\\ de\\ ([\\s\\S]*?)$",
+"Listen to a preview of $1"
+],
+[
+"^Retirer\\ la\\ prise\\ ([\\s\\S]*?)\\ de\\ ([\\s\\S]*?)$",
+"Remove input $1 from $2"
+],
+[
+"^Façade\\ à\\ ([\\s\\S]*?)\\ dB\\ :\\ ça\\ va$",
+"Mains at $1 dB: fine"
+],
+[
+"^Début\\ coupé\\ jusqu’à\\ ([\\s\\S]*?)$",
+"Start cut up to $1"
+],
+[
+"^le\\ morceau\\ entier\\ ·\\ ([\\s\\S]*?)$",
+"the whole song · $1"
+],
+[
+"^Partager\\ le\\ passage\\ ([\\s\\S]*?)$",
+"Share section $1"
+],
+[
+"^Écoute\\ impossible\\ :\\ ([\\s\\S]*?)$",
+"Can’t listen: $1"
+],
+[
+"^Préréglage\\ «\\ ([\\s\\S]*?)\\ »\\ sur\\ ([\\s\\S]*?)$",
+"Preset “$1” on $2"
+],
+[
+"^Effacer\\ pour\\ de\\ bon\\ ([\\s\\S]*?)$",
+"Erase for good $1"
+],
+[
+"^Emplacement\\ ([\\s\\S]*?)\\ rappelé$",
+"Slot $1 recalled"
+],
+[
+"^([\\s\\S]*?)\n\nFait\\ avec\\ Ma\\ table$",
+"$1\n\nMade with Ma table"
+],
+[
+"^([\\s\\S]*?)\\ :\\ crête\\ ([\\s\\S]*?)\\ ·\\ moyenne\\ ([\\s\\S]*?)([\\s\\S]*?)$",
+"$1: peak $2 · average $3$4"
+],
+[
+"^⏺\\ Enregistrer\\ ([\\s\\S]*?)\\ voies$",
+"⏺ Record $1 channels"
+],
+[
+"^Volume\\ général\\ :\\ ([\\s\\S]*?)([\\s\\S]*?)\\ dB$",
+"Overall volume: $1$2 dB"
+],
+[
+"^([\\s\\S]*?)\\ vers\\ l’effet\\ ([\\s\\S]*?)\\ :\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"$1 to effect $2: $3 → $4"
+],
+[
+"^Volume\\ de\\ «\\ ([\\s\\S]*?)\\ »\\ :\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"Volume of “$1”: $2 → $3"
+],
+[
+"^Retour\\ ([\\s\\S]*?)\\ renommé\\ «\\ ([\\s\\S]*?)\\ »$",
+"Monitor $1 renamed “$2”"
+],
+[
+"^Volume\\ général\\ :\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"Overall volume: $1 → $2"
+],
+[
+"^Groupe\\ ([\\s\\S]*?)\\ renommé\\ «\\ ([\\s\\S]*?)\\ »$",
+"Group $1 renamed “$2”"
+],
+[
+"^Effet\\ ([\\s\\S]*?)\\ :\\ type\\ changé$",
+"Effect $1: type changed"
+],
+[
+"^Multipaire\\ ([\\s\\S]*?)\\ voies\\ \\(([\\s\\S]*?)\\)$",
+"Multicore $1 channels ($2)"
+],
+[
+"^([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ ajoutée([\\s\\S]*?)\\ à\\ «\\ ([\\s\\S]*?)\\ »$",
+"$1 channel$2 added to “$4”"
+],
+[
+"^·\\ ([\\s\\S]*?)\\ caché([\\s\\S]*?)\\ \\(sans\\ nom\\)$",
+"· $1 hidden (no name)"
+],
+[
+"^([\\s\\S]*?)\\ coupé\\ :\\ tout\\ passe$",
+"$1 off: everything passes"
+],
+[
+"^Enlever\\ l’effet\\ de\\ ([\\s\\S]*?)$",
+"Remove the effect from $1"
+],
+[
+"^Couper\\ ([\\s\\S]*?)\\ dans\\ le\\ mix$",
+"Mute $1 in the mix"
+],
+[
+"^([\\s\\S]*?)\\ coché([\\s\\S]*?)\\ ·\\ ([\\s\\S]*?)\\ à\\ libérer$",
+"$1 ticked · $3 to free"
+],
+[
+"^Couleur\\ et\\ nom\\ «\\ ([\\s\\S]*?)\\ »$",
+"Colour and name “$1”"
+],
+[
+"^Renommer\\ \\+\\ ([\\s\\S]*?)\\ réglage([\\s\\S]*?)$",
+"Rename + $1 setting$2"
+],
+[
+"^⇈\\ Regrouper\\ ([\\s\\S]*?)\\ câbles$",
+"⇈ Bundle $1 cables"
+],
+[
+"^💾\\ Garder\\ ·\\ ([\\s\\S]*?)\\ changé([\\s\\S]*?)$",
+"💾 Keep · $1 changed"
+],
+[
+"^la\\ dernière\\ fois\\ à\\ ([\\s\\S]*?)$",
+"last time at $1"
+],
+[
+"^·\\ reçu\\ ([\\s\\S]*?)\\ voies\\ à\\ ([\\s\\S]*?)\\ Hz$",
+"· received $1 channels at $2 Hz"
+],
+[
+"^Voie\\ ([\\s\\S]*?)\\ renommée\\ «\\ ([\\s\\S]*?)\\ »$",
+"Channel $1 renamed “$2”"
+],
+[
+"^([\\s\\S]*?)\\ :\\ groupes\\ modifiés$",
+"$1: groups changed"
+],
+[
+"^([\\s\\S]*?)\\ :\\ EQ\\ bande\\ ([\\s\\S]*?)\\ réglée$",
+"$1: EQ band $2 set"
+],
+[
+"^Groupe\\ «\\ ([\\s\\S]*?)\\ »\\ :\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"Group “$1”: $2 channel$3"
+],
+[
+"^Arrêter\\ le\\ solo\\ de\\ ([\\s\\S]*?)$",
+"Stop the solo of $1"
+],
+[
+"^Moins\\ d’effet\\ sur\\ ([\\s\\S]*?)$",
+"Less effect on $1"
+],
+[
+"^Retirer\\ ([\\s\\S]*?)\\ du\\ groupe$",
+"Remove $1 from the group"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ retiré\\ du\\ mix$",
+"“$1” removed from the mix"
+],
+[
+"^Tous\\ les\\ blancs\\ ·\\ ([\\s\\S]*?)$",
+"All the silences · $1"
+],
+[
+"^Je\\ règle\\ «\\ ([\\s\\S]*?)\\ »…\\ ([\\s\\S]*?)\\ \\/\\ ([\\s\\S]*?)$",
+"Setting “$1”… $2 / $3"
+],
+[
+"^Gardé\\ pour\\ ([\\s\\S]*?)\\ \\(bus\\ ([\\s\\S]*?)\\)$",
+"Kept for $1 (bus $2)"
+],
+[
+"^·\\ dans\\ la\\ table\\ n°([\\s\\S]*?)$",
+"· in the mixer no. $1"
+],
+[
+"^Prise\\ ([\\s\\S]*?)\\ retirée\\ de\\ ([\\s\\S]*?)$",
+"Input $1 removed from $2"
+],
+[
+"^Commencer\\ ·\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"Start · $1 channel$2"
+],
+[
+"^Copier\\ ([\\s\\S]*?)\\ sur\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"Copy $1 onto $2 channel$3"
+],
+[
+"^Plus\\ d’effet\\ sur\\ ([\\s\\S]*?)$",
+"More effect on $1"
+],
+[
+"^Quantité\\ d’effet\\ ([\\s\\S]*?)$",
+"Effect amount $1"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ enregistré\\ ✓$",
+"“$1” saved ✓"
+],
+[
+"^Qui\\ écoute\\ AUX\\ ([\\s\\S]*?)\\ \\?$",
+"Who listens to AUX $1?"
+],
+[
+"^Annulé\\ \\(([\\s\\S]*?)\\ réglage([\\s\\S]*?)\\)$",
+"Undone ($1 setting$2)"
+],
+[
+"^Niveau\\ du\\ casque\\ ([\\s\\S]*?)$",
+"Headphone level $1"
+],
+[
+"^Voir\\ les\\ ([\\s\\S]*?)\\ designs$",
+"See all $1 designs"
+],
+[
+"^ma-table-([\\s\\S]*?)\\.matable$",
+"ma-table-$1.matable"
+],
+[
+"^([\\s\\S]*?)\\ \\/\\ ([\\s\\S]*?)\\ images\\ reçues$",
+"$1 / $2 images received"
+],
+[
+"^Retirer\\ la\\ prise\\ ([\\s\\S]*?)$",
+"Remove input $1"
+],
+[
+"^Groupe\\ «\\ ([\\s\\S]*?)\\ »\\ :\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"Group “$1”: $2 → $3"
+],
+[
+"^Nom\\ :\\ «\\ ([\\s\\S]*?)\\ »\\ →\\ «\\ ([\\s\\S]*?)\\ »$",
+"Name: “$1” → “$2”"
+],
+[
+"^Pris\\ sur\\ la\\ voie\\ ([\\s\\S]*?)$",
+"Taken from channel $1"
+],
+[
+"^Retours\\ nommés\\ \\(([\\s\\S]*?)\\)$",
+"Named monitors ($1)"
+],
+[
+"^Reprendre\\ «\\ ([\\s\\S]*?)\\ »\\ \\?$",
+"Use “$1” again?"
+],
+[
+"^partagé\\ ·\\ ([\\s\\S]*?)\\ voies$",
+"shared · $1 channels"
+],
+[
+"^Aller\\ à\\ l’étape\\ ([\\s\\S]*?)$",
+"Go to step $1"
+],
+[
+"^Mix\\ de\\ ([\\s\\S]*?)\\ \\(([\\s\\S]*?)\\ coupé\\)$",
+"Mix of $1 ($2 muted)"
+],
+[
+"^On\\ ne\\ garde\\ que\\ ([\\s\\S]*?)$",
+"Keeping only $1"
+],
+[
+"^Blanc\\ coupé\\ \\(([\\s\\S]*?)\\ s\\)$",
+"Silence cut ($1 s)"
+],
+[
+"^·\\ était\\ la\\ voie\\ ([\\s\\S]*?)$",
+"· was channel $1"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ enregistrée$",
+"“$1” saved"
+],
+[
+"^PLAN\\ DE\\ SCÈNE\\ ·\\ ([\\s\\S]*?)$",
+"STAGE PLOT · $1"
+],
+[
+"^([\\s\\S]*?)\\ voies\\ ·\\ 32\\ bits$",
+"$1 channels · 32 bits"
+],
+[
+"^([\\s\\S]*?)\\ dans\\ «\\ ([\\s\\S]*?)\\ »\\ :\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"$1 in “$2”: $3 → $4"
+],
+[
+"^Baisser\\ ([\\s\\S]*?)\\ de\\ 2\\ dB$",
+"Lower $1 by 2 dB"
+],
+[
+"^Voies\\ nommées\\ \\(([\\s\\S]*?)\\)$",
+"Named channels ($1)"
+],
+[
+"^Préparer\\ «\\ ([\\s\\S]*?)\\ »\\ ›$",
+"Prepare “$1” ›"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ enregistré$",
+"“$1” saved"
+],
+[
+"^−2\\ dB\\ sur\\ ([\\s\\S]*?),\\ de\\ ([\\s\\S]*?)$",
+"−2 dB on $1, from $2"
+],
+[
+"^\\+2\\ dB\\ sur\\ ([\\s\\S]*?),\\ de\\ ([\\s\\S]*?)$",
+"+2 dB on $1, from $2"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ gardé\\ sur\\ ([\\s\\S]*?)$",
+"“$1” kept on $2"
+],
+[
+"^Préréglage\\ «\\ ([\\s\\S]*?)\\ »$",
+"Preset “$1”"
+],
+[
+"^([\\s\\S]*?)\\ réglages\\ remis$",
+"$1 settings restored"
+],
+[
+"^·\\ ([\\s\\S]*?)\\ voies\\ reçues$",
+"· $1 channels received"
+],
+[
+"^Prise\\ ([\\s\\S]*?)\\ →\\ façade([\\s\\S]*?)$",
+"Input $1 → mains$2"
+],
+[
+"^([\\s\\S]*?)\\ :\\ seuil\\ ([\\s\\S]*?)\\ réglé$",
+"$1: threshold $2 set"
+],
+[
+"^Monter\\ ([\\s\\S]*?)\\ de\\ 2\\ dB$",
+"Raise $1 by 2 dB"
+],
+[
+"^résonance\\ à\\ ([\\s\\S]*?)\\ :\\ ([\\s\\S]*?)$",
+"resonance at $1: $2"
+],
+[
+"^Nom\\ du\\ groupe\\ ([\\s\\S]*?)$",
+"Group name $1"
+],
+[
+"^Repère\\ posé\\ à\\ ([\\s\\S]*?)$",
+"Marker placed at $1"
+],
+[
+"^Écouter\\ ([\\s\\S]*?)\\ seule$",
+"Listen to $1 alone"
+],
+[
+"^([\\s\\S]*?)\\ blancs\\ coupés$",
+"$1 silences cut"
+],
+[
+"^de\\ la\\ famille\\ ([\\s\\S]*?)$",
+"of the $1 family"
+],
+[
+"^([\\s\\S]*?)\\ sur\\ la\\ prise\\ ([\\s\\S]*?)$",
+"$1 on input $2"
+],
+[
+"^Retirer\\ «\\ ([\\s\\S]*?)\\ »\\ \\?$",
+"Remove “$1”?"
+],
+[
+"^([\\s\\S]*?)\\ réglage([\\s\\S]*?)\\ perso$",
+"$1 custom setting$2"
+],
+[
+"^Réponse\\ en\\ ([\\s\\S]*?)\\ ms$",
+"Answer in $1 ms"
+],
+[
+"^rien\\ que\\ pour\\ ([\\s\\S]*?)$",
+"just for $1"
+],
+[
+"^il\\ y\\ a\\ ([\\s\\S]*?)\\ jours$",
+"$1 days ago"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ est\\ prêt$",
+"“$1” is ready"
+],
+[
+"^Partager\\ «\\ ([\\s\\S]*?)\\ »$",
+"Share “$1”"
+],
+[
+"^retour\\ ·\\ AUX\\ ([\\s\\S]*?)$",
+"monitor · AUX $1"
+],
+[
+"^Baisser\\ tout\\ ([\\s\\S]*?)$",
+"Lower all $1"
+],
+[
+"^([\\s\\S]*?)\\ :\\ façade\\ ([\\s\\S]*?)\\ →\\ ([\\s\\S]*?)$",
+"$1: mains $2 → $3"
+],
+[
+"^Soirée\\ du\\ ([\\s\\S]*?)\\ ·\\ ([\\s\\S]*?)$",
+"Session of $1 · $2"
+],
+[
+"^Égaliseur\\ de\\ ([\\s\\S]*?)$",
+"EQ of $1"
+],
+[
+"^J’écoute…\\ ([\\s\\S]*?)\\ s$",
+"Listening… $1 s"
+],
+[
+"^Égaliseur\\ :\\ ([\\s\\S]*?)$",
+"EQ: $1"
+],
+[
+"^Quantité\\ de\\ ([\\s\\S]*?)$",
+"Amount of $1"
+],
+[
+"^Niveau\\ pour\\ ([\\s\\S]*?)$",
+"Level for $1"
+],
+[
+"^·\\ Wi-Fi\\ «\\ ([\\s\\S]*?)\\ »$",
+"· Wi-Fi “$1”"
+],
+[
+"^«\\ ([\\s\\S]*?)\\ »\\ chargé\\.$",
+"“$1” loaded."
+],
+[
+"^([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ rangée([\\s\\S]*?)$",
+"$1 channel$2 sorted"
+],
+[
+"^✓\\ Terminé\\ ·\\ ([\\s\\S]*?)$",
+"✓ Done · $1"
+],
+[
+"^entend\\ ([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"hears $1 channel$2"
+],
+[
+"^ro([\\s\\S]*?)=l’entend\\ ([\\s\\S]*?)$",
+"ro$1=hears it $2"
+],
+[
+"^Monter\\ tout\\ ([\\s\\S]*?)$",
+"Raise all $1"
+],
+[
+"^C’est\\ moi\\ :\\ ([\\s\\S]*?)$",
+"That’s me: $1"
+],
+[
+"^,\\ faite\\ sur\\ ([\\s\\S]*?)$",
+", made on $1"
+],
+[
+"^([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ nommée([\\s\\S]*?)$",
+"$1 channel$2 named"
+],
+[
+"^Réglages\\ de\\ ([\\s\\S]*?)$",
+"Settings of $1"
+],
+[
+"^([\\s\\S]*?)\\ présence\\ :\\ ([\\s\\S]*?)$",
+"$1 presence: $2"
+],
+[
+"^Étape\\ ([\\s\\S]*?)\\ sur\\ ([\\s\\S]*?)$",
+"Step $1 of $2"
+],
+[
+"^il\\ y\\ a\\ ([\\s\\S]*?)\\ min$",
+"$1 min ago"
+],
+[
+"^Effets\\ sur\\ ([\\s\\S]*?)$",
+"Effects on $1"
+],
+[
+"^Moins\\ pour\\ ([\\s\\S]*?)$",
+"Less for $1"
+],
+[
+"^Connecté\\ à\\ ([\\s\\S]*?)$",
+"Connected to $1"
+],
+[
+"^Pour\\ «\\ ([\\s\\S]*?)\\ »\\ :$",
+"For “$1”:"
+],
+[
+"^Effet\\ pour\\ ([\\s\\S]*?)$",
+"Effect for $1"
+],
+[
+"^aussi\\ voie\\ ([\\s\\S]*?)$",
+"also channel $1"
+],
+[
+"^([\\s\\S]*?)\\ s\\ en\\ moins$",
+"$1 s shorter"
+],
+[
+"^Ma\\ table\\ ·\\ ([\\s\\S]*?)$",
+"Ma table · $1"
+],
+[
+"^Préréglage\\ ([\\s\\S]*?)$",
+"Preset $1"
+],
+[
+"^stéréo\\ ([\\s\\S]*?)\\ kHz$",
+"stereo $1 kHz"
+],
+[
+"^soirée\\ «\\ ([\\s\\S]*?)\\ »$",
+"session “$1”"
+],
+[
+"^·\\ ([\\s\\S]*?)\\ voie\\(s\\)$",
+"· $1 channel(s)"
+],
+[
+"^Plus\\ pour\\ ([\\s\\S]*?)$",
+"More for $1"
+],
+[
+"^Niveau\\ de\\ ([\\s\\S]*?)$",
+"Level of $1"
+],
+[
+"^Déplier\\ ▸\\ ([\\s\\S]*?)$",
+"Unfold ▸ $1"
+],
+[
+"^([\\s\\S]*?)\\ voies\\ max$",
+"$1 channels max"
+],
+[
+"^Entrée\\ de\\ ([\\s\\S]*?)$",
+"Input of $1"
+],
+[
+"^Effets\\ de\\ ([\\s\\S]*?)$",
+"Effects of $1"
+],
+[
+"^Retour\\ de\\ ([\\s\\S]*?)$",
+"Monitor of $1"
+],
+[
+"^Nom\\ :\\ «\\ ([\\s\\S]*?)\\ »$",
+"Name: “$1”"
+],
+[
+"^il\\ y\\ a\\ ([\\s\\S]*?)\\ h$",
+"$1 h ago"
+],
+[
+"^Moins\\ de\\ ([\\s\\S]*?)$",
+"Less $1"
+],
+[
+"^Tout\\ «\\ ([\\s\\S]*?)\\ »$",
+"All of “$1”"
+],
+[
+"^dans\\ «\\ ([\\s\\S]*?)\\ »$",
+"in “$1”"
+],
+[
+"^Remettre\\ ([\\s\\S]*?)$",
+"Unmute $1"
+],
+[
+"^✓\\ Terminé([\\s\\S]*?)$",
+"✓ Done$1"
+],
+[
+"^([\\s\\S]*?)\\ voies\\ ·\\ ([\\s\\S]*?)$",
+"$1 channels · $2"
+],
+[
+"^Plus\\ de\\ ([\\s\\S]*?)$",
+"More $1"
+],
+[
+"^Choisir\\ ([\\s\\S]*?)$",
+"Choose $1"
+],
+[
+"^Arrêter\\ ([\\s\\S]*?)$",
+"Stop $1"
+],
+[
+"^Gain\\ de\\ ([\\s\\S]*?)$",
+"Gain of $1"
+],
+[
+"^([\\s\\S]*?)\\ voie([\\s\\S]*?)\\ :\\ ([\\s\\S]*?)$",
+"$1 channel$2: $3"
+],
+[
+"^Façade\\ ([\\s\\S]*?)$",
+"Mains $1"
+],
+[
+"^Régler\\ ([\\s\\S]*?)$",
+"Adjust $1"
+],
+[
+"^retour:([\\s\\S]*?)$",
+"monitor:$1"
+],
+[
+"^→\\ voie\\ ([\\s\\S]*?)$",
+"→ channel $1"
+],
+[
+"^retour\\ ([\\s\\S]*?)$",
+"monitor $1"
+],
+[
+"^Couper\\ ([\\s\\S]*?)$",
+"Mute $1"
+],
+[
+"^([\\s\\S]*?)\\ soirée([\\s\\S]*?)$",
+"$1 session$2"
+],
+[
+"^([\\s\\S]*?)\\ dans\\ ([\\s\\S]*?)$",
+"$1 in $2"
+],
+[
+"^([\\s\\S]*?)\\/eq\\/on$",
+"$1/eq/on"
+],
+[
+"^·\\ ([\\s\\S]*?)\\ él\\.$",
+"· $1 pcs"
+],
+[
+"^([\\s\\S]*?)\\ voies$",
+"$1 channels"
+],
+[
+"^crête\\ ([\\s\\S]*?)$",
+"peak $1"
+],
+[
+"^([\\s\\S]*?)\\ réglé$",
+"$1 set"
+],
+[
+"^([\\s\\S]*?)\\ sur\\ ([\\s\\S]*?)$",
+"$1 of $2"
+],
+[
+"^([\\s\\S]*?)\\ voie([\\s\\S]*?)$",
+"$1 channel$2"
+],
+[
+"^voie\\ ([\\s\\S]*?)$",
+"channel $1"
+],
+[
+"^de\\ ([\\s\\S]*?)$",
+"of $1"
+],
+[
 "^Retour\\ ([\\s\\S]+)$",
 "Monitor $1"
 ],

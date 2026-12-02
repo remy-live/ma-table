@@ -2,8 +2,10 @@
 // est cherché dans un dictionnaire (français → langue) au moment où il est dessiné.
 // Un texte absent du dictionnaire reste en français : rien ne casse, il manque juste une traduction.
 import { Text, TextInput } from 'react-native';
+import { Text as SvgText, TSpan } from 'react-native-svg';
 import { load, save } from '../store/persist';
 import en from './en.json';
+import { setDateLocale } from './locale';
 import enRules from './en.rules.json';
 
 export type Lang = 'fr' | 'en';
@@ -21,9 +23,10 @@ const subs = new Set<() => void>();
 function deviceLang(): Lang {
   try { return (Intl.DateTimeFormat().resolvedOptions().locale || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'; } catch { return 'fr'; }
 }
-const resolve = (c: LangChoice): Lang => (c === 'auto' ? deviceLang() : c);
+const resolve = (c: LangChoice): Lang => { const l = c === 'auto' ? deviceLang() : c; setDateLocale(l === 'en' ? 'en-GB' : 'fr-FR'); return l; };
 
 export const getLang = () => lang;
+export { dateLocale } from './locale';
 export const getLangChoice = () => choice;
 export const onLang = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function setLang(c: LangChoice) {
@@ -49,7 +52,8 @@ export function tr(s: string): string {
   if (!core) return s;
   const hit = d.get(core);
   if (hit != null) return (m ? m[1] : '') + hit + (m ? m[3] : '');
-  for (const [re, to] of RULES[lang]) if (re.test(core)) return (m ? m[1] : '') + core.replace(re, to) + (m ? m[3] : '');
+  // le morceau qui change est traduit lui aussi s'il est connu (« Connecté à Table de démo » → « Connected to Demo mixer »)
+  for (const [re, to] of RULES[lang]) if (re.test(core)) return (m ? m[1] : '') + core.replace(re, (...g: string[]) => to.replace(/\$(\d+)/g, (_, k: string) => { const v = g[+k] ?? ''; return d.get(v) ?? v; })) + (m ? m[3] : '');
   return s;
 }
 
@@ -57,7 +61,7 @@ type Props = Record<string, unknown> | null | undefined;
 function fix(type: unknown, props: Props): Props {
   if (lang === 'fr' || !props) return props;
   let out = props;
-  if (type === Text) {
+  if (type === Text || type === SvgText || type === TSpan) {
     const c = props.children;
     if (typeof c === 'string') out = { ...out, children: tr(c) };
     else if (Array.isArray(c) && c.some((x) => typeof x === 'string')) out = { ...out, children: c.map((x) => (typeof x === 'string' ? tr(x) : x)) };

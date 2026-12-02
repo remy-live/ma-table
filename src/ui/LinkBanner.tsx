@@ -1,7 +1,7 @@
 // Gros bandeau quand la liaison avec la table est perdue (Wi-Fi coupé, table
 // éteinte…) : impossible de le rater en concert. La table garde son son.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, Vibration, View } from 'react-native';
 import { Status, XAirClient } from '../xair/XAirClient';
 
 export function LinkBanner({ client, top = 0 }: { client: XAirClient; top?: number }) {
@@ -11,7 +11,8 @@ export function LinkBanner({ client, top = 0 }: { client: XAirClient; top?: numb
   const [, tick] = useState(0);
   useEffect(() => client.onStatus((s) => {
     setSt((prev) => {
-      if (s === 'perdu' && prev !== 'perdu') setSince(Date.now());
+      // perdue : on le sent aussi dans la main, l'œil est peut-être ailleurs
+      if (s === 'perdu' && prev !== 'perdu') { setSince(Date.now()); if (Platform.OS !== 'web') Vibration.vibrate([0, 250, 120, 250]); }
       if (s === 'connecté' && (prev === 'perdu' || prev === 'connexion')) { setBack(true); setTimeout(() => setBack(false), 3000); }
       return s;
     });

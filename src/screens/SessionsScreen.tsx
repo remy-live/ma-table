@@ -17,8 +17,9 @@ import { Shell } from '../ui/Shell';
 import { changedCount, restore, Snapshot } from '../xair/snapshot';
 import { XAirClient } from '../xair/XAirClient';
 import { snapNamePath } from '../xair/addresses';
+import { dateLocale } from '../i18n/locale';
 
-const when = (t: number) => new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (t: number) => new Date(t).toLocaleString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export function SessionsScreen(props: { client: XAirClient; theme: Theme; visible: boolean; onClose: () => void; embedded?: boolean }) {
   const { client, theme } = props;
@@ -178,7 +179,7 @@ export function SessionsScreen(props: { client: XAirClient; theme: Theme; visibl
             <View key={s.id} style={[styles.row, { backgroundColor: theme.panel, borderColor: theme.line }]}>
               <View style={[styles.date, { backgroundColor: theme.deep }]}>
                 <Text style={{ color: theme.text, fontSize: 16, fontWeight: '800' }}>{new Date(s.savedAt).getDate()}</Text>
-                <Text style={{ color: theme.muted, fontSize: 9, fontWeight: '700' }}>{new Date(s.savedAt).toLocaleDateString('fr-FR', { month: 'short' }).toUpperCase()}</Text>
+                <Text style={{ color: theme.muted, fontSize: 9, fontWeight: '700' }}>{new Date(s.savedAt).toLocaleDateString(dateLocale(), { month: 'short' }).toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>{s.name}</Text>

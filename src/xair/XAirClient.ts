@@ -34,7 +34,10 @@ export type ChangeListener = (path: string, value: OscValue, before: OscValue, o
 type Listener = (value: OscValue | undefined, path: string) => void;
 
 const KEEPALIVE_MS = 8000;
-const LOST_AFTER_MS = 20000;
+const LOST_AFTER_MS = 12000;
+/** Avec les vumètres, la table parle 20 fois par seconde : 2,5 s de silence suffit pour savoir qu'elle est partie. */
+const LOST_METERS_MS = 2500;
+const WATCH_MS = 1000;
 const FLUSH_MS = 20;
 const ECHO_GUARD_MS = 300;
 
@@ -57,6 +60,7 @@ export class XAirClient {
   private lastLocal = new Map<string, number>();
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private keepTimer: ReturnType<typeof setInterval> | null = null;
+  private watchTimer: ReturnType<typeof setInterval> | null = null;
   private lastHeard = 0;
   // qualité de liaison : chaque /xinfo envoyé est un « ping »
   private pingAt = 0;
@@ -83,6 +87,7 @@ export class XAirClient {
     setModel(info.model);
     if (MODEL.family === 'x32') dbg.info(`X32 / M32 : adresses traduites, port ${this.port}`);
     this.keepTimer = setInterval(() => this.keepAlive(channels), KEEPALIVE_MS);
+    this.watchTimer = setInterval(() => this.watch(), WATCH_MS);
     this.raw('/xremote');
     await this.loadState(channels);
     this.setStatus('connecté');
@@ -91,6 +96,8 @@ export class XAirClient {
 
   close() {
     if (this.keepTimer) clearInterval(this.keepTimer);
+    if (this.watchTimer) clearInterval(this.watchTimer);
+    this.watchTimer = null;
     if (this.flushTimer) clearTimeout(this.flushTimer);
     this.keepTimer = this.flushTimer = null;
     this.transport.close();
@@ -344,6 +351,20 @@ export class XAirClient {
     const silent = this.now() - this.lastHeard;
     if (this.status === 'connecté' && silent > LOST_AFTER_MS) this.setStatus('perdu');
     void channels;
+  }
+
+  /** Toutes les secondes : la table se tait-elle ? Perdue, on l'appelle chaque seconde pour la retrouver vite. */
+  private watch() {
+    if (!this.lastHeard) return;
+    const silent = this.now() - this.lastHeard;
+    if (this.status === 'connecté' && silent > (this.metersOn ? LOST_METERS_MS : LOST_AFTER_MS)) {
+      dbg.warn(`Table silencieuse depuis ${Math.round(silent / 1000)} s : liaison perdue`);
+      this.setStatus('perdu');
+    }
+    if (this.status === 'perdu') {
+      this.raw('/xinfo');
+      if (this.metersOn) this.subscribeMeters();
+    }
   }
 
   private askInfo(timeoutMs: number): Promise<TableInfo> {

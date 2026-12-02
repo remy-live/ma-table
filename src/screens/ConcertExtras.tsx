@@ -16,6 +16,7 @@ import { Check, checklist, rescue, RescueState, unrescue } from '../xair/rescue'
 import { XAirClient } from '../xair/XAirClient';
 import { isSpeaking, onSpeak, speakKept, speakOff, speakOn } from '../xair/speakMode';
 import { guessRole } from '../xair/listen';
+import { dateLocale } from '../i18n/locale';
 
 export function RescueButton({ client, theme }: { client: XAirClient; theme: Theme }) {
   const [st, setSt] = useState<RescueState | null>(null);
@@ -104,7 +105,7 @@ export function JournalSheet({ theme, visible, onClose }: { theme: Theme; visibl
           {entries.length === 0 && <Text style={{ color: theme.muted, fontSize: 13 }}>Rien pour l’instant. Chaque réglage changé (par toi ou par un autre appareil) s’écrit ici.</Text>}
           {entries.map((e, k) => (
             <View key={e.at + ':' + k} style={[styles.entry, { backgroundColor: theme.panel, borderLeftColor: e.who === 'moi' ? theme.accent : '#60A5FA' }]}>
-              <Text style={{ color: theme.muted, fontSize: 11, width: 46 }}>{new Date(e.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</Text>
+              <Text style={{ color: theme.muted, fontSize: 11, width: 46 }}>{new Date(e.at).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: theme.text, fontSize: 13, fontWeight: '600' }}>{e.text}</Text>
                 <Text style={{ color: theme.muted, fontSize: 10 }}>{e.who === 'moi' ? 'cet appareil' : 'un autre appareil (téléphone d’un musicien, appli X AIR…)'}</Text>

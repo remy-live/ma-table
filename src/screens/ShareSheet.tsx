@@ -11,6 +11,7 @@ import { XAirClient } from '../xair/XAirClient';
 import { save } from '../store/persist';
 import { applyBundle, Bundle, describe, makeBundle, parseBundle, pickBundle, QrCollector, qrFrames, SharePick, undoImport } from '../store/share';
 import { restoreText, shareBackup } from '../store/backup';
+import { dateLocale } from '../i18n/locale';
 
 const fileName = (d = new Date()) => `ma-table-${d.toISOString().slice(0, 10)}.matable`;
 
@@ -207,7 +208,7 @@ export function ShareSheet({ theme, visible, onClose, client, incoming }: { them
 
           {step === 'confirm' && bundle && (
             <View style={{ gap: 10 }}>
-              <Text style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>Reçu{bundle.from.who ? ` de ${bundle.from.who}` : ''} le {new Date(bundle.date).toLocaleDateString('fr-FR')} :</Text>
+              <Text style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>Reçu{bundle.from.who ? ` de ${bundle.from.who}` : ''} le {new Date(bundle.date).toLocaleDateString(dateLocale())} :</Text>
               {describe(bundle).map((l) => <Text key={l} style={{ color: theme.text, fontSize: 14 }}>• {l}</Text>)}
               <Text style={{ color: theme.muted, fontSize: 12 }}>
                 Rien ne part à ta table maintenant : la table réglée sera proposée à ta prochaine connexion (sans les gains ni le 48 V). Tes soirées et réglages restent, la scène et la balance sont remplacées — tu pourras revenir en arrière.

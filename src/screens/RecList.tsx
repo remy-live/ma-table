@@ -9,6 +9,7 @@ import { SessEntry, SessFile, usbListen } from '../xair/usbAudio';
 import { Tick } from './RecPrep';
 import { Maquette } from './Maquette';
 import * as DocumentPicker from 'expo-document-picker';
+import { dateLocale } from '../i18n/locale';
 
 const gb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} Go` : `${Math.round(b / 1e6)} Mo`);
 const isExport = (n: string) => n.startsWith('Mix') || n.startsWith('Extrait');
@@ -233,7 +234,7 @@ export function RecList({ list, theme, liveId, wide, onOpen, reload, askRename, 
             <View key={b.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} style={{ color: theme.text, fontSize: 14, fontWeight: '700' }}>{b.id}</Text>
-                <Text style={{ color: theme.muted, fontSize: 11 }}>{gb(b.size)} · jeté le {new Date(b.at).toLocaleDateString('fr-FR')}</Text>
+                <Text style={{ color: theme.muted, fontSize: 11 }}>{gb(b.size)} · jeté le {new Date(b.at).toLocaleDateString(dateLocale())}</Text>
               </View>
               <Pressable onPress={() => restore(b.id)} style={[styles.btn, { borderWidth: 1, borderColor: theme.line2 }]}><Text style={{ color: theme.text, fontSize: 13, fontWeight: '800' }}>↩ Remettre</Text></Pressable>
               <Pressable onPress={() => erase([b.id])} accessibilityLabel={`Effacer pour de bon ${b.id}`} style={[styles.btn, { borderWidth: 1, borderColor: '#7F1D1D' }]}><Text style={{ color: '#FCA5A5', fontSize: 13, fontWeight: '800' }}>Effacer…</Text></Pressable>

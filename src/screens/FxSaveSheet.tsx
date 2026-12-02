@@ -8,6 +8,7 @@ import { fxType } from '../xair/effects';
 import { applyAll, applyFx, FxNames, FxPreset, FxSet, loadFxSets, loadMyFx, saveFxSets, saveMyFx, snapAll, snapFx, SLOT_COLORS } from '../xair/fxSlots';
 import { safetyBackup } from '../store/sessions';
 import { XAirClient } from '../xair/XAirClient';
+import { dateLocale } from '../i18n/locale';
 
 export type SaveMode = { kind: 'one'; slot: number; label: string } | { kind: 'all' };
 
@@ -20,7 +21,7 @@ export function FxSaveSheet(props: { client: XAirClient; theme: Theme; mode: Sav
   useEffect(() => {
     if (!mode) return;
     loadMyFx().then(setOne); loadFxSets().then(setSets);
-    setName(mode.kind === 'one' ? mode.label : `Concert ${new Date().toLocaleDateString('fr-FR')}`);
+    setName(mode.kind === 'one' ? mode.label : `Concert ${new Date().toLocaleDateString(dateLocale())}`);
     setMsg('');
   }, [mode]);
   if (!mode) return null;

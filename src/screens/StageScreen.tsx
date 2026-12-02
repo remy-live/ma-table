@@ -108,6 +108,9 @@ export function StageScreen(props: { client: XAirClient; theme: Theme; locked: b
 
   const wide = useWindowDimensions().width >= 900;
   const locked = props.locked;
+  const [undoN, setUndoN] = useState(client.undoCount);
+  const [undone, setUndone] = useState(false);
+  useEffect(() => client.onUndoChange(setUndoN), [client]);
   // vumètres : les 16 voies (avant fader), les 6 retours et la façade
   const meterIdx = [...Array.from({ length: CH_COUNT }, (_, c) => meterIndex.ch(c + 1)), ...Array.from({ length: BUS_COUNT }, (_, n) => meterIndex.bus(n + 1)), meterIndex.lrL, meterIndex.lrR];
   const lv = useLevels(client, meterIdx, (k) => k);
@@ -230,6 +233,11 @@ export function StageScreen(props: { client: XAirClient; theme: Theme; locked: b
             </Pressable>
             )}
         </View>
+        {/* défaire le dernier geste : un fader touché par erreur pendant un morceau */}
+        <Pressable onPress={() => { if (client.undo()) { setUndone(true); setTimeout(() => setUndone(false), 2000); } }} disabled={!undoN} accessibilityLabel="Annuler le dernier geste" style={[styles.pause, { minHeight: 46, paddingHorizontal: 14, borderColor: theme.line2, backgroundColor: 'transparent', opacity: undoN || undone ? 1 : 0.4 }]}>
+          <Text numberOfLines={1} style={{ color: theme.text, fontWeight: '800', fontSize: 14 }}>↶ Annuler</Text>
+          <Text numberOfLines={1} style={{ color: undone ? theme.ok : theme.muted, fontSize: 10 }}>{undone ? '✓ remis comme avant' : 'le dernier geste'}</Text>
+        </Pressable>
         <Pressable onPress={saveNow} accessibilityLabel="Garder ces réglages" style={[styles.pause, { minHeight: 46, paddingHorizontal: 14, borderColor: !snap || changed ? theme.accent : theme.line2, backgroundColor: !snap || changed ? theme.accent : 'transparent' }]}>
           <Text numberOfLines={1} style={{ color: !snap || changed ? theme.onAccent : theme.text, fontWeight: '800', fontSize: 14 }}>{busy ? '…' : !snap ? '💾 Garder ces réglages' : changed ? `💾 Garder · ${changed} changé${changed > 1 ? 's' : ''}` : '✓ Réglages gardés'}</Text>
           <Text numberOfLines={1} style={{ color: !snap || changed ? theme.onAccent : theme.muted, fontSize: 10 }}>{snap ? `la dernière fois à ${hhmm(snap.at)}` : 'quand le son est bon'}</Text>

@@ -24,6 +24,7 @@ import { capture, restore, Snapshot } from '../xair/snapshot';
 import { addAuto } from '../store/sessions';
 import { XAirClient } from '../xair/XAirClient';
 import { whoHearsPaths } from '../xair/whoHears';
+import { dateLocale } from '../i18n/locale';
 
 type Phase = 'intro' | 'run' | 'plug' | 'report';
 type StepState = 'wait' | 'listen' | 'done';
@@ -417,7 +418,7 @@ export function AutoBalanceScreen(props: { client: XAirClient; theme: Theme; vis
                   <Pressable
                     key={v.name}
                     onPress={() =>
-                      Alert.alert(`Reprendre « ${v.name} » ?`, `Balance du ${new Date(v.at).toLocaleDateString('fr-FR')}. Toute la table reprend ces réglages.`, [
+                      Alert.alert(`Reprendre « ${v.name} » ?`, `Balance du ${new Date(v.at).toLocaleDateString(dateLocale())}. Toute la table reprend ces réglages.`, [
                         { text: 'Annuler', style: 'cancel' },
                         { text: 'Reprendre', onPress: () => Alert.alert('Fait', `${restore(client, v.snap)} réglages repris. Fais une balance express pour ajuster à la salle.`) },
                       ])
@@ -425,7 +426,7 @@ export function AutoBalanceScreen(props: { client: XAirClient; theme: Theme; vis
                     style={[styles.card, { backgroundColor: theme.panel, borderColor: theme.line }]}
                   >
                     <Text style={{ color: theme.text, fontWeight: '800' }}>{v.name}</Text>
-                    <Text style={{ color: theme.muted, fontSize: 12 }}>{new Date(v.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
+                    <Text style={{ color: theme.muted, fontSize: 12 }}>{new Date(v.at).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
                   </Pressable>
                 ))}
               </View>
